@@ -1,0 +1,68 @@
+# AI Code Reviewer
+
+An intelligent code review system designed specifically for API connections, built with FastAPI and powered by open-source language models.
+
+## Features
+
+- **Code Review**: Automated analysis of Node.js, Lambda, and Docker code
+- **API Suggestions**: Intelligent recommendations for best API versions and practices
+- **Integration Ready**: GitHub/GitLab integration capabilities
+- **Multi-language Support**: Specialized analysis for different programming languages
+- **Feedback Generation**: Detailed, actionable review comments
+- **Version Management**: Track API versions and suggest updates
+
+## Architecture
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Input Module │───▶│  Preprocessing  │───▶│  LLM Engine    │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+                                                       │
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│ Postprocessing  │◀───│Feedback Generator│◀───│                 │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+```
+
+## Quick Start
+
+1. **Install Dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Set Environment Variables**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your configuration
+   ```
+
+3. **Run the Application**
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+
+4. **Access the API**
+   - API Documentation: http://localhost:8000/docs
+   - Web Interface: http://localhost:8000
+
+## API Endpoints
+
+- `POST /api/v1/review` - Submit code for review
+- `GET /api/v1/reviews/{review_id}` - Get review results
+- `POST /api/v1/suggest` - Get API suggestions
+- `GET /api/v1/versions` - Get available API versions
+
+## Configuration
+
+The application uses environment variables for configuration. See `.env.example` for available options.
+
+## Development
+
+- **Code Formatting**: `black .`
+- **Linting**: `flake8 .`
+- **Type Checking**: `mypy .`
+- **Testing**: `pytest`
+
+## License
+
+MIT License - see LICENSE file for details.
