@@ -21,6 +21,7 @@ class AIEngine:
         self.tokenizer = None
         self.model = None
         self.is_initialized = False
+        self._init_failed = False
         
     async def initialize(self):
         """Initialize the AI model and tokenizer"""
@@ -44,12 +45,18 @@ class AIEngine:
             
         except Exception as e:
             logger.error(f"Failed to initialize AI model: {e}")
+            self._init_failed = True
             raise
     
     async def analyze_code(self, code_content: str, language: str, project_context: str = "") -> Dict[str, Any]:
         """Analyze code and generate review feedback"""
+        if not self.is_initialized and not self._init_failed:
+            try:
+                await self.initialize()
+            except Exception:
+                return self._get_fallback_analysis()
         if not self.is_initialized:
-            await self.initialize()
+            return self._get_fallback_analysis()
         
         try:
             # Prepare prompt for code analysis
@@ -69,8 +76,13 @@ class AIEngine:
     
     async def suggest_api_versions(self, code_content: str, language: str) -> List[Dict[str, Any]]:
         """Suggest API versions and improvements"""
+        if not self.is_initialized and not self._init_failed:
+            try:
+                await self.initialize()
+            except Exception:
+                return []
         if not self.is_initialized:
-            await self.initialize()
+            return []
         
         try:
             # Extract API information from code

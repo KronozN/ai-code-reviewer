@@ -4,12 +4,15 @@ Application configuration settings
 
 import os
 from typing import List, Optional
-from pydantic import BaseSettings, validator
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """Application settings"""
-    
+
+    model_config = SettingsConfigDict(env_file=".env", case_sensitive=True)
+
     # Application
     APP_NAME: str = "AI Code Reviewer"
     APP_VERSION: str = "1.0.0"
@@ -22,7 +25,7 @@ class Settings(BaseSettings):
     WORKERS: int = 4
     
     # Database
-    DATABASE_URL: str = "postgresql://user:password@localhost:5432/ai_code_reviewer"
+    DATABASE_URL: str = "sqlite+aiosqlite:///./ai_code_reviewer.db"
     DATABASE_POOL_SIZE: int = 20
     DATABASE_MAX_OVERFLOW: int = 30
     
@@ -55,7 +58,7 @@ class Settings(BaseSettings):
     
     # File Upload
     MAX_FILE_SIZE: int = 10485760  # 10MB
-    ALLOWED_FILE_TYPES: str = ".js,.ts,.py,.dockerfile,.yml,.yaml,.json"
+    ALLOWED_FILE_TYPES: List[str] = [".js", ".ts", ".py", ".dockerfile", ".yml", ".yaml", ".json"]
     
     # Monitoring
     ENABLE_METRICS: bool = True
@@ -65,21 +68,17 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: List[str] = ["*"]
     ALLOWED_HOSTS: List[str] = ["*"]
     
-    @validator("ALLOWED_ORIGINS", "ALLOWED_HOSTS", pre=True)
+    @field_validator("ALLOWED_ORIGINS", "ALLOWED_HOSTS", mode="before")
     def parse_list(cls, v):
         if isinstance(v, str):
             return [i.strip() for i in v.split(",")]
         return v
     
-    @validator("ALLOWED_FILE_TYPES", pre=True)
+    @field_validator("ALLOWED_FILE_TYPES", mode="before")
     def parse_file_types(cls, v):
         if isinstance(v, str):
             return [i.strip() for i in v.split(",")]
         return v
-    
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
 
 
 # Create settings instance

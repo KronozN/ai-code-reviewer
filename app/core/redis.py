@@ -28,8 +28,8 @@ async def init_redis() -> None:
         await redis_client.ping()
         logger.info("Redis connection established successfully")
     except Exception as e:
-        logger.error(f"Failed to connect to Redis: {e}")
-        raise
+        logger.warning(f"Redis unavailable, continuing without cache: {e}")
+        redis_client = None
 
 
 async def get_redis() -> redis.Redis:

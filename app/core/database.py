@@ -13,13 +13,17 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 # Create async engine
-engine = create_async_engine(
-    settings.DATABASE_URL,
-    echo=settings.DEBUG,
-    poolclass=NullPool if settings.DEBUG else None,
-    pool_size=settings.DATABASE_POOL_SIZE,
-    max_overflow=settings.DATABASE_MAX_OVERFLOW,
-)
+engine_kwargs = {
+    "echo": settings.DEBUG,
+    "poolclass": NullPool if settings.DEBUG else None,
+}
+if not settings.DATABASE_URL.startswith("sqlite"):
+    engine_kwargs.update({
+        "pool_size": settings.DATABASE_POOL_SIZE,
+        "max_overflow": settings.DATABASE_MAX_OVERFLOW,
+    })
+
+engine = create_async_engine(settings.DATABASE_URL, **engine_kwargs)
 
 # Create async session factory
 AsyncSessionLocal = async_sessionmaker(
@@ -33,11 +37,13 @@ Base = declarative_base()
 
 
 async def init_db() -> None:
-    """Initialize database connection"""
+    """Initialize database connection and create tables"""
     try:
-        # Test connection
+        # Import models so their tables are registered on Base.metadata
+        import app.models  # noqa: F401
+
         async with engine.begin() as conn:
-            await conn.run_sync(lambda _: None)
+            await conn.run_sync(Base.metadata.create_all)
         logger.info("Database connection established successfully")
     except Exception as e:
         logger.error(f"Failed to connect to database: {e}")

@@ -25,14 +25,16 @@ An intelligent code review system designed specifically for API connections, bui
 
 ## Quick Start
 
-1. **Install Dependencies**
+1. **Install Dependencies** (Python 3.11+ recommended; torch 2.1.1 does not support Python 3.14)
    ```bash
+   python3.11 -m venv .venv
+   source .venv/bin/activate
    pip install -r requirements.txt
    ```
 
 2. **Set Environment Variables**
    ```bash
-   cp .env.example .env
+   cp env.example .env
    # Edit .env with your configuration
    ```
 

@@ -167,7 +167,7 @@ class CodePreprocessor:
             
             functions = [node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)]
             classes = [node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
-            imports = [node.module for node in ast.walk(tree) if isinstance(node, ast.Import)]
+            imports = [alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names]
             from_imports = [f"{node.module}.{name.name}" for node in ast.walk(tree) 
                            if isinstance(node, ast.ImportFrom) for name in node.names]
             

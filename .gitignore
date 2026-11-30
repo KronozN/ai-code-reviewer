@@ -9,6 +9,10 @@ env/
 # Environment / secrets
 .env
 
+# Databases
+*.db
+*.sqlite3
+
 # macOS
 .DS_Store
 
