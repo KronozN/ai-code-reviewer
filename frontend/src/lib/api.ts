@@ -50,12 +50,42 @@ export interface TokenResponse {
   user: User;
 }
 
+export interface FeedbackIssue {
+  description: string;
+  suggestion?: string;
+  category?: string;
+  severity?: string;
+}
+
+export interface ReviewFeedback {
+  overall_score?: number;
+  issues?: (string | FeedbackIssue)[];
+  suggestions?: { description: string; priority?: number }[];
+  strengths?: string[];
+}
+
+export interface AiFeedback {
+  feedback?: ReviewFeedback;
+  recommendations?: { description: string; priority?: string }[];
+  priority_score?: number;
+  human_review_required?: boolean;
+  summary?: string;
+}
+
+export interface ApiSuggestion {
+  api_name: string;
+  current_version?: string;
+  recommended_version: string;
+  confidence_score?: number;
+  reasoning?: string;
+}
+
 export interface Review {
   id: number;
   project_name: string;
   language: string;
   review_status: string;
-  ai_feedback: any;
+  ai_feedback: AiFeedback | null;
   human_review_required: boolean;
   priority_score: number;
   created_at: string;
@@ -65,7 +95,7 @@ export interface Review {
 export interface ReviewResult {
   review_id: number;
   status: string;
-  feedback: any;
-  suggestions: any[];
+  feedback: AiFeedback;
+  suggestions: ApiSuggestion[];
   created_at: string;
 }

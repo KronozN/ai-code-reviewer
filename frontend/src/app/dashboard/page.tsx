@@ -30,7 +30,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { apiFetch, clearToken, getToken, Review, ReviewResult } from "@/lib/api";
+import {
+  apiFetch,
+  clearToken,
+  getToken,
+  Review,
+  ReviewResult,
+} from "@/lib/api";
 import { Sparkles, LogOut, Loader2, ChevronDown, ChevronUp } from "lucide-react";
 
 const LANGUAGES = [
@@ -63,18 +69,18 @@ export default function DashboardPage() {
       router.replace("/login");
       return;
     }
-    setAuthed(true);
-    loadReviews();
+    let cancelled = false;
+    apiFetch<Review[]>("/api/v1/reviews")
+      .then((data) => {
+        if (cancelled) return;
+        setReviews(data);
+        setAuthed(true);
+      })
+      .catch(() => router.replace("/login"));
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
-
-  async function loadReviews() {
-    try {
-      const data = await apiFetch<Review[]>("/api/v1/reviews");
-      setReviews(data);
-    } catch {
-      // token may be expired
-    }
-  }
 
   function logout() {
     clearToken();
@@ -97,10 +103,11 @@ export default function DashboardPage() {
         }),
       });
       setResult(data);
-      loadReviews();
-    } catch (err: any) {
-      setError(err.message);
-      if (err.message?.includes("401") || err.message?.includes("credentials")) {
+      apiFetch<Review[]>("/api/v1/reviews").then(setReviews).catch(() => {});
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Review failed";
+      setError(message);
+      if (message.includes("401") || message.includes("credentials")) {
         router.push("/login");
       }
     } finally {
@@ -111,6 +118,7 @@ export default function DashboardPage() {
   if (!authed) return null;
 
   const feedback = result?.feedback?.feedback;
+  const score = feedback?.overall_score ?? 0;
 
   return (
     <div className="min-h-screen bg-[#0b0f1a] text-slate-100">
@@ -241,14 +249,14 @@ export default function DashboardPage() {
                   <Badge
                     variant="secondary"
                     className={
-                      feedback.overall_score >= 80
+                      score >= 80
                         ? "bg-emerald-500/15 text-emerald-400"
-                        : feedback.overall_score >= 60
+                        : score >= 60
                           ? "bg-amber-500/15 text-amber-400"
                           : "bg-red-500/15 text-red-400"
                     }
                   >
-                    Score {feedback.overall_score}/100
+                    Score {score}/100
                   </Badge>
                   {result.feedback.human_review_required && (
                     <Badge className="bg-purple-500/15 text-purple-300">
@@ -262,11 +270,11 @@ export default function DashboardPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {feedback.issues?.length > 0 && (
+              {(feedback.issues?.length ?? 0) > 0 && (
                 <div>
                   <h3 className="font-semibold mb-2 text-red-300">Issues</h3>
                   <ul className="space-y-2">
-                    {feedback.issues.map((issue: any, i: number) => (
+                    {feedback.issues?.map((issue, i: number) => (
                       <li
                         key={i}
                         className="rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-2 text-sm"
@@ -274,7 +282,7 @@ export default function DashboardPage() {
                         <span className="text-slate-300">
                           {typeof issue === "string" ? issue : issue.description}
                         </span>
-                        {issue.suggestion && (
+                        {typeof issue !== "string" && issue.suggestion && (
                           <span className="block text-xs text-indigo-400 mt-1">
                             → {issue.suggestion}
                           </span>
@@ -284,13 +292,13 @@ export default function DashboardPage() {
                   </ul>
                 </div>
               )}
-              {result.feedback.recommendations?.length > 0 && (
+              {(result.feedback.recommendations?.length ?? 0) > 0 && (
                 <div>
                   <h3 className="font-semibold mb-2 text-indigo-300">
                     Recommendations
                   </h3>
                   <ul className="space-y-2">
-                    {result.feedback.recommendations.map((r: any, i: number) => (
+                    {result.feedback.recommendations?.map((r, i: number) => (
                       <li
                         key={i}
                         className="rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-2 text-sm text-slate-300"
@@ -310,7 +318,7 @@ export default function DashboardPage() {
                     API Suggestions
                   </h3>
                   <ul className="space-y-2">
-                    {result.suggestions.map((s: any, i: number) => (
+                    {result.suggestions?.map((s, i: number) => (
                       <li
                         key={i}
                         className="rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-2 text-sm text-slate-300"

@@ -11,7 +11,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { apiFetch, setToken, TokenResponse } from "@/lib/api";
 import { Sparkles } from "lucide-react";
@@ -47,8 +46,8 @@ export default function RegisterPage() {
       });
       setToken(data.access_token);
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
       setLoading(false);
     }
