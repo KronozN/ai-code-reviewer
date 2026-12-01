@@ -25,6 +25,16 @@ An intelligent code review system designed specifically for API connections, bui
 
 ## Quick Start
 
+### Frontend (Next.js + shadcn/ui)
+
+```bash
+cd frontend
+pnpm install
+pnpm dev   # http://localhost:3000
+```
+
+### Backend (FastAPI)
+
 1. **Install Dependencies** (Python 3.11+ recommended; torch 2.1.1 does not support Python 3.14)
    ```bash
    python3.11 -m venv .venv
