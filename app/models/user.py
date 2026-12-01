@@ -2,9 +2,10 @@
 User data models
 """
 
+import json
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field, EmailStr, field_validator
 from sqlalchemy import Column, Integer, String, DateTime, Boolean, Text
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -87,7 +88,17 @@ class UserResponse(BaseModel):
     skills: Optional[List[str]]
     created_at: datetime
     updated_at: datetime
-    
+
+    @field_validator("skills", mode="before")
+    @classmethod
+    def parse_skills(cls, v):
+        if isinstance(v, str):
+            try:
+                return json.loads(v)
+            except (ValueError, TypeError):
+                return None
+        return v
+
     class Config:
         from_attributes = True
 

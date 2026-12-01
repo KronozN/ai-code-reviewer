@@ -30,15 +30,26 @@ class AIEngine:
             
             # Load tokenizer and model
             self.tokenizer = AutoTokenizer.from_pretrained(settings.LLM_MODEL_NAME)
-            self.model = AutoModelForCausalLM.from_pretrained(settings.LLM_MODEL_NAME)
-            
+
+            # Use float16 on GPU/MPS to reduce memory; float32 on CPU
+            use_accelerator = torch.cuda.is_available() or torch.backends.mps.is_available()
+            dtype = torch.float16 if use_accelerator else torch.float32
+            self.model = AutoModelForCausalLM.from_pretrained(
+                settings.LLM_MODEL_NAME, torch_dtype=dtype
+            )
+
             # Set model to evaluation mode
             self.model.eval()
-            
-            # Move to GPU if available
+
+            # Move to accelerator if available
             if torch.cuda.is_available():
-                self.model = self.model.cuda()
-                logger.info("Model moved to GPU")
+                self.device = "cuda"
+            elif torch.backends.mps.is_available():
+                self.device = "mps"
+            else:
+                self.device = "cpu"
+            self.model = self.model.to(self.device)
+            logger.info(f"Model loaded on {self.device} with dtype {dtype}")
             
             self.is_initialized = True
             logger.info("AI model initialized successfully")
@@ -127,31 +138,42 @@ class AIEngine:
     async def _generate_analysis(self, prompt: str) -> str:
         """Generate analysis using the AI model"""
         try:
-            # Tokenize input
-            inputs = self.tokenizer.encode(prompt, return_tensors="pt", max_length=512, truncation=True)
+            # Build input, using the chat template for instruct models
+            if getattr(self.tokenizer, "chat_template", None):
+                text = self.tokenizer.apply_chat_template(
+                    [{"role": "user", "content": prompt}],
+                    tokenize=False,
+                    add_generation_prompt=True,
+                )
+                inputs = self.tokenizer(
+                    text, return_tensors="pt", max_length=4096, truncation=True
+                )
+            else:
+                inputs = self.tokenizer.encode(prompt, return_tensors="pt", max_length=512, truncation=True)
             
-            # Move to GPU if available
-            if torch.cuda.is_available():
-                inputs = inputs.cuda()
+            # Move inputs to the model's device
+            device = getattr(self, "device", "cpu")
+            inputs = inputs.to(device)
             
             # Generate response
+            generate_kwargs = {
+                "max_new_tokens": settings.LLM_MAX_LENGTH,
+                "temperature": settings.LLM_TEMPERATURE,
+                "top_p": settings.LLM_TOP_P,
+                "do_sample": True,
+                "pad_token_id": self.tokenizer.eos_token_id,
+            }
+            if "attention_mask" in inputs:
+                generate_kwargs["attention_mask"] = inputs["attention_mask"]
             with torch.no_grad():
-                outputs = self.model.generate(
-                    inputs,
-                    max_length=settings.LLM_MAX_LENGTH,
-                    temperature=settings.LLM_TEMPERATURE,
-                    top_p=settings.LLM_TOP_P,
-                    do_sample=True,
-                    pad_token_id=self.tokenizer.eos_token_id
-                )
+                outputs = self.model.generate(inputs.input_ids, **generate_kwargs)
             
-            # Decode response
-            response = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
-            
-            # Extract the generated part (remove the input prompt)
-            generated_part = response[len(prompt):].strip()
-            
-            return generated_part
+            # Decode only the generated tokens
+            input_length = inputs.input_ids.shape[-1]
+            generated_ids = outputs[0][input_length:]
+            response = self.tokenizer.decode(generated_ids, skip_special_tokens=True)
+
+            return response.strip()
             
         except Exception as e:
             logger.error(f"Analysis generation failed: {e}")
@@ -164,8 +186,8 @@ class AIEngine:
             json_match = re.search(r'\{.*\}', analysis, re.DOTALL)
             if json_match:
                 parsed = json.loads(json_match.group())
-                return parsed
-            
+                return self._normalize_analysis(parsed)
+
             # Fallback parsing if JSON extraction fails
             return self._fallback_parsing(analysis, language)
             
@@ -173,6 +195,37 @@ class AIEngine:
             logger.error(f"Analysis parsing failed: {e}")
             return self._get_fallback_analysis()
     
+    def _normalize_analysis(self, parsed: Dict[str, Any]) -> Dict[str, Any]:
+        """Normalize model output to the schema expected downstream"""
+        if "score" in parsed or "issues" in parsed:
+            return parsed
+
+        issues: List[str] = []
+        for key in (
+            "security_issues_found",
+            "performance_issues_found",
+            "api_related_issues_found",
+            "code_quality_issues_found",
+        ):
+            value = parsed.get(key)
+            if isinstance(value, list):
+                issues.extend(str(i) for i in value)
+            elif isinstance(value, str) and value:
+                issues.append(value)
+
+        score = parsed.get("overall_quality_score") or parsed.get("overall_score") or parsed.get("score")
+        return {
+            "score": int(score) if score is not None else 50,
+            "issues": issues,
+            "suggestions": [
+                str(s) for s in parsed.get("specific_recommendations_for_improvement", [])
+            ] if isinstance(parsed.get("specific_recommendations_for_improvement"), list) else [],
+            "human_review_required": bool(
+                parsed.get("whether_human_review_is_required", parsed.get("human_review_required", False))
+            ),
+            "priority": parsed.get("priority_level") or parsed.get("priority") or "medium",
+        }
+
     def _fallback_parsing(self, analysis: str, language: str) -> Dict[str, Any]:
         """Fallback parsing for non-JSON responses"""
         # Extract score if present

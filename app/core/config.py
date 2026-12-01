@@ -39,8 +39,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     
     # LLM
-    LLM_MODEL_NAME: str = "microsoft/DialoGPT-medium"
-    LLM_MAX_LENGTH: int = 512
+    LLM_MODEL_NAME: str = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+    LLM_MAX_LENGTH: int = 1024
     LLM_TEMPERATURE: float = 0.7
     LLM_TOP_P: float = 0.9
     

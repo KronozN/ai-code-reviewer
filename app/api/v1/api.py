@@ -2,30 +2,33 @@
 API v1 router
 """
 
-import hashlib
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.ai_engine import ai_engine
+from app.core.auth import (
+    create_access_token,
+    get_current_user,
+    hash_password,
+    verify_password,
+)
 from app.core.database import get_db
 from app.core.feedback_generator import feedback_generator
 from app.core.logging import get_logger
 from app.core.preprocessor import code_preprocessor
 from app.models.api_suggestion import APISuggestion
 from app.models.code_review import CodeReview, CodeReviewCreate, CodeReviewResponse
-from app.models.user import User
+from app.models.user import User, UserCreate, UserResponse
 
 logger = get_logger(__name__)
 
 router = APIRouter()
-
-DEFAULT_USER_EMAIL = "anonymous@localhost"
-DEFAULT_USER_USERNAME = "anonymous"
 
 
 class SuggestRequest(BaseModel):
@@ -78,30 +81,67 @@ KNOWN_API_VERSIONS = [
 ]
 
 
-async def _get_default_user(db: AsyncSession) -> User:
-    """Get or create the default anonymous user for reviews"""
-    result = await db.execute(select(User).where(User.email == DEFAULT_USER_EMAIL))
-    user = result.scalar_one_or_none()
-    if user:
-        return user
+class TokenResponse(BaseModel):
+    """JWT token response"""
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
 
+
+@router.post("/auth/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+async def register(payload: UserCreate, db: AsyncSession = Depends(get_db)):
+    """Register a new user and return an access token"""
+    existing = await db.execute(
+        select(User).where((User.email == payload.email) | (User.username == payload.username))
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="Email or username already registered")
+
+    import json as _json
     user = User(
-        email=DEFAULT_USER_EMAIL,
-        username=DEFAULT_USER_USERNAME,
-        full_name="Anonymous User",
-        hashed_password=hashlib.sha256(b"anonymous").hexdigest(),
-        is_active=True,
-        role="developer",
+        email=payload.email,
+        username=payload.username,
+        full_name=payload.full_name,
+        hashed_password=hash_password(payload.password),
+        role=payload.role or "developer",
+        organization=payload.organization,
+        skills=_json.dumps(payload.skills) if payload.skills else None,
     )
     db.add(user)
-    await db.flush()
-    return user
+    await db.commit()
+    await db.refresh(user)
+
+    token = create_access_token({"sub": str(user.id)})
+    return TokenResponse(access_token=token, user=user)
+
+
+@router.post("/auth/login", response_model=TokenResponse)
+async def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: AsyncSession = Depends(get_db),
+):
+    """Log in with username (or email) and password"""
+    result = await db.execute(
+        select(User).where((User.email == form_data.username) | (User.username == form_data.username))
+    )
+    user = result.scalar_one_or_none()
+    if not user or not verify_password(form_data.password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email/username or password",
+        )
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Account is disabled")
+
+    token = create_access_token({"sub": str(user.id)})
+    return TokenResponse(access_token=token, user=user)
 
 
 @router.post("/review", response_model=ReviewResult)
 async def submit_review(
     payload: CodeReviewCreate,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Submit code for AI-powered review"""
     preprocessed = code_preprocessor.preprocess_code(
@@ -124,10 +164,8 @@ async def submit_review(
         logger.error(f"API suggestion generation failed: {e}")
         api_suggestions = []
 
-    user = await _get_default_user(db)
-
     review = CodeReview(
-        user_id=user.id,
+        user_id=current_user.id,
         project_name=payload.project_name,
         language=language,
         code_content=payload.code_content,
@@ -163,7 +201,11 @@ async def submit_review(
 
 
 @router.get("/reviews/{review_id}", response_model=CodeReviewResponse)
-async def get_review(review_id: int, db: AsyncSession = Depends(get_db)):
+async def get_review(
+    review_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Get a code review by ID"""
     result = await db.execute(select(CodeReview).where(CodeReview.id == review_id))
     review = result.scalar_one_or_none()
@@ -173,9 +215,16 @@ async def get_review(review_id: int, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/reviews", response_model=List[CodeReviewResponse])
-async def list_reviews(db: AsyncSession = Depends(get_db)):
-    """List all code reviews"""
-    result = await db.execute(select(CodeReview).order_by(CodeReview.created_at.desc()))
+async def list_reviews(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List the current user's code reviews"""
+    result = await db.execute(
+        select(CodeReview)
+        .where(CodeReview.user_id == current_user.id)
+        .order_by(CodeReview.created_at.desc())
+    )
     return result.scalars().all()
 
 
