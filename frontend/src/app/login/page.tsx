@@ -48,19 +48,19 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#5e6576] text-slate-900 flex items-center justify-center px-6">
-      <Card className="w-full max-w-md border-slate-800 bg-slate-700/95">
+    <div className="min-h-screen bg-surface-auth text-fg-inverse flex items-center justify-center px-6">
+      <Card className="w-full max-w-md border-line bg-surface-auth-card/95">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <Sparkles className="h-6 w-6 text-indigo-400" />
-            <span className="text-xl font-bold text-slate-400">AI Code Reviewer</span>
+            <Sparkles className="h-6 w-6 text-primary-text" />
+            <span className="text-h4 font-bold text-fg-muted">AI Code Reviewer</span>
           </div>
-          <CardDescription className="text-slate-200">
+          <CardDescription className="text-fg-default">
             Log in to your account
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={onSubmit} className="space-y-4 text-slate-200">
+          <form onSubmit={onSubmit} className="space-y-4 text-fg-default">
             <div className="space-y-2">
               <Label htmlFor="username">Email or username</Label>
               <Input
@@ -69,7 +69,7 @@ export default function LoginPage() {
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="bg-slate-950 border-slate-800"
+                className="bg-surface-sunken border-line"
               />
             </div>
             <div className="space-y-2">
@@ -80,21 +80,21 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="bg-slate-950 border-slate-800"
+                className="bg-surface-sunken border-line"
               />
             </div>
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p className="text-sm text-danger-text">{error}</p>}
             <Button
               type="submit"
-              className="w-full bg-indigo-600 hover:bg-indigo-500"
+              className="w-full bg-primary hover:bg-primary-hover"
               disabled={loading}
             >
               {loading ? "Logging in..." : "Log in"}
             </Button>
           </form>
-          <p className="mt-6 text-center text-sm text-slate-400">
+          <p className="mt-6 text-center text-sm text-fg-muted">
             Don't have an account?{" "}
-            <Link href="/register" className="text-indigo-400 hover:underline">
+            <Link href="/register" className="text-primary-text hover:underline">
               Sign up
             </Link>
           </p>

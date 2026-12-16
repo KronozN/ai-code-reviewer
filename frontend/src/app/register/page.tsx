@@ -54,14 +54,14 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0f1a] text-slate-100 flex items-center justify-center px-6 py-12">
-      <Card className="w-full max-w-md border-slate-800 bg-slate-900/70">
+    <div className="min-h-screen bg-surface-page text-fg-default flex items-center justify-center px-6 py-12">
+      <Card className="w-full max-w-md border-line bg-surface-card/70">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <Sparkles className="h-6 w-6 text-indigo-400" />
-            <span className="text-xl font-bold">AI Code Reviewer</span>
+            <Sparkles className="h-6 w-6 text-primary-text" />
+            <span className="text-h4 font-bold">AI Code Reviewer</span>
           </div>
-          <CardDescription className="text-slate-400">
+          <CardDescription className="text-fg-muted">
             Create your account
           </CardDescription>
         </CardHeader>
@@ -75,7 +75,7 @@ export default function RegisterPage() {
                 value={form.email}
                 onChange={(e) => set("email", e.target.value)}
                 required
-                className="bg-slate-950 border-slate-800"
+                className="bg-surface-sunken border-line"
               />
             </div>
             <div className="space-y-2">
@@ -86,7 +86,7 @@ export default function RegisterPage() {
                 onChange={(e) => set("username", e.target.value)}
                 required
                 minLength={3}
-                className="bg-slate-950 border-slate-800"
+                className="bg-surface-sunken border-line"
               />
             </div>
             <div className="space-y-2">
@@ -95,7 +95,7 @@ export default function RegisterPage() {
                 id="full_name"
                 value={form.full_name}
                 onChange={(e) => set("full_name", e.target.value)}
-                className="bg-slate-950 border-slate-800"
+                className="bg-surface-sunken border-line"
               />
             </div>
             <div className="space-y-2">
@@ -107,21 +107,21 @@ export default function RegisterPage() {
                 onChange={(e) => set("password", e.target.value)}
                 required
                 minLength={8}
-                className="bg-slate-950 border-slate-800"
+                className="bg-surface-sunken border-line"
               />
             </div>
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p className="text-sm text-danger-text">{error}</p>}
             <Button
               type="submit"
-              className="w-full bg-indigo-600 hover:bg-indigo-500"
+              className="w-full bg-primary hover:bg-primary-hover"
               disabled={loading}
             >
               {loading ? "Creating account..." : "Sign up"}
             </Button>
           </form>
-          <p className="mt-6 text-center text-sm text-slate-400">
+          <p className="mt-6 text-center text-sm text-fg-muted">
             Already have an account?{" "}
-            <Link href="/login" className="text-indigo-400 hover:underline">
+            <Link href="/login" className="text-primary-text hover:underline">
               Log in
             </Link>
           </p>

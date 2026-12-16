@@ -121,11 +121,11 @@ export default function DashboardPage() {
   const score = feedback?.overall_score ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#0b0f1a] text-slate-100">
-      <nav className="border-b border-slate-800/60">
+    <div className="min-h-screen bg-surface-page text-fg-default">
+      <nav className="border-b border-line/60">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="flex items-center gap-2 font-bold">
-            <Sparkles className="h-5 w-5 text-indigo-400" />
+            <Sparkles className="h-5 w-5 text-primary-text" />
             AI Code Reviewer
           </Link>
           <div className="flex items-center gap-3">
@@ -139,7 +139,7 @@ export default function DashboardPage() {
               variant="ghost"
               size="sm"
               onClick={logout}
-              className="text-slate-300"
+              className="text-fg-secondary"
             >
               <LogOut className="mr-2 h-4 w-4" /> Log out
             </Button>
@@ -149,10 +149,10 @@ export default function DashboardPage() {
 
       <main className="mx-auto max-w-6xl px-6 py-10 space-y-10">
         {/* Submit form */}
-        <Card className="border-slate-800 bg-slate-900/60">
+        <Card className="border-line bg-surface-card/60">
           <CardHeader>
             <CardTitle>Submit code for review</CardTitle>
-            <CardDescription className="text-slate-400">
+            <CardDescription className="text-fg-muted">
               Paste a file or snippet — the AI analyzes security, performance,
               and API usage.
             </CardDescription>
@@ -170,7 +170,7 @@ export default function DashboardPage() {
                     }
                     placeholder="my-api-service"
                     required
-                    className="bg-slate-950 border-slate-800"
+                    className="bg-surface-sunken border-line"
                   />
                 </div>
                 <div className="space-y-2">
@@ -181,7 +181,7 @@ export default function DashboardPage() {
                       if (v) setForm({ ...form, language: v });
                     }}
                   >
-                    <SelectTrigger className="bg-slate-950 border-slate-800">
+                    <SelectTrigger className="bg-surface-sunken border-line">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -202,7 +202,7 @@ export default function DashboardPage() {
                       setForm({ ...form, file_path: e.target.value })
                     }
                     placeholder="src/client.py"
-                    className="bg-slate-950 border-slate-800"
+                    className="bg-surface-sunken border-line"
                   />
                 </div>
               </div>
@@ -217,14 +217,14 @@ export default function DashboardPage() {
                   placeholder={"Paste your code here..."}
                   required
                   rows={10}
-                  className="bg-slate-950 border-slate-800 font-mono text-sm"
+                  className="bg-surface-sunken border-line font-mono text-sm"
                 />
               </div>
-              {error && <p className="text-sm text-red-400">{error}</p>}
+              {error && <p className="text-sm text-danger-text">{error}</p>}
               <Button
                 type="submit"
                 disabled={submitting}
-                className="bg-indigo-600 hover:bg-indigo-500"
+                className="bg-primary hover:bg-primary-hover"
               >
                 {submitting ? (
                   <>
@@ -241,7 +241,7 @@ export default function DashboardPage() {
 
         {/* Latest result */}
         {result && feedback && (
-          <Card className="border-indigo-500/30 bg-slate-900/60">
+          <Card className="border-primary-tint/30 bg-surface-card/60">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-3">
@@ -250,40 +250,40 @@ export default function DashboardPage() {
                     variant="secondary"
                     className={
                       score >= 80
-                        ? "bg-emerald-500/15 text-emerald-400"
+                        ? "bg-success-subtle text-success-text"
                         : score >= 60
-                          ? "bg-amber-500/15 text-amber-400"
-                          : "bg-red-500/15 text-red-400"
+                          ? "bg-warning-subtle text-warning-text"
+                          : "bg-danger-subtle text-danger-text"
                     }
                   >
                     Score {score}/100
                   </Badge>
                   {result.feedback.human_review_required && (
-                    <Badge className="bg-purple-500/15 text-purple-300">
+                    <Badge className="bg-secondary-subtle text-secondary-text">
                       Human review advised
                     </Badge>
                   )}
                 </CardTitle>
               </div>
-              <CardDescription className="text-slate-400">
+              <CardDescription className="text-fg-muted">
                 {result.feedback.summary}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {(feedback.issues?.length ?? 0) > 0 && (
                 <div>
-                  <h3 className="text-title mb-2 text-red-300">Issues</h3>
+                  <h3 className="text-title mb-2 text-danger-text">Issues</h3>
                   <ul className="space-y-2">
                     {feedback.issues?.map((issue, i: number) => (
                       <li
                         key={i}
-                        className="rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-2 text-sm"
+                        className="rounded-lg border border-line bg-surface-sunken/60 px-4 py-2 text-sm"
                       >
-                        <span className="text-slate-300">
+                        <span className="text-fg-secondary">
                           {typeof issue === "string" ? issue : issue.description}
                         </span>
                         {typeof issue !== "string" && issue.suggestion && (
-                          <span className="block text-xs text-indigo-400 mt-1">
+                          <span className="block text-xs text-primary-text mt-1">
                             → {issue.suggestion}
                           </span>
                         )}
@@ -294,17 +294,17 @@ export default function DashboardPage() {
               )}
               {(result.feedback.recommendations?.length ?? 0) > 0 && (
                 <div>
-                  <h3 className="text-title mb-2 text-indigo-300">
+                  <h3 className="text-title mb-2 text-primary-text">
                     Recommendations
                   </h3>
                   <ul className="space-y-2">
                     {result.feedback.recommendations?.map((r, i: number) => (
                       <li
                         key={i}
-                        className="rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-2 text-sm text-slate-300"
+                        className="rounded-lg border border-line bg-surface-sunken/60 px-4 py-2 text-sm text-fg-secondary"
                       >
                         {r.description}
-                        <span className="ml-2 text-xs text-slate-500">
+                        <span className="ml-2 text-xs text-fg-subtle">
                           ({r.priority} priority)
                         </span>
                       </li>
@@ -314,19 +314,19 @@ export default function DashboardPage() {
               )}
               {result.suggestions?.length > 0 && (
                 <div>
-                  <h3 className="text-title mb-2 text-emerald-300">
+                  <h3 className="text-title mb-2 text-success-text">
                     API Suggestions
                   </h3>
                   <ul className="space-y-2">
                     {result.suggestions?.map((s, i: number) => (
                       <li
                         key={i}
-                        className="rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-2 text-sm text-slate-300"
+                        className="rounded-lg border border-line bg-surface-sunken/60 px-4 py-2 text-sm text-fg-secondary"
                       >
                         <span className="font-medium">{s.api_name}</span> →{" "}
                         {s.recommended_version}
                         {s.reasoning && (
-                          <span className="block text-xs text-slate-500 mt-1">
+                          <span className="block text-xs text-fg-subtle mt-1">
                             {s.reasoning}
                           </span>
                         )}
@@ -340,22 +340,22 @@ export default function DashboardPage() {
         )}
 
         {/* Reviews table */}
-        <Card className="border-slate-800 bg-slate-900/60">
+        <Card className="border-line bg-surface-card/60">
           <CardHeader>
             <CardTitle>Your reviews</CardTitle>
-            <CardDescription className="text-slate-400">
+            <CardDescription className="text-fg-muted">
               {reviews.length} review{reviews.length === 1 ? "" : "s"}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {reviews.length === 0 ? (
-              <p className="text-sm text-slate-500 py-6 text-center">
+              <p className="text-sm text-fg-subtle py-6 text-center">
                 No reviews yet — submit some code above.
               </p>
             ) : (
               <Table>
                 <TableHeader>
-                  <TableRow className="border-slate-800">
+                  <TableRow className="border-line">
                     <TableHead>Project</TableHead>
                     <TableHead>Language</TableHead>
                     <TableHead>Status</TableHead>
@@ -371,7 +371,7 @@ export default function DashboardPage() {
                     return (
                       <Fragment key={r.id}>
                         <TableRow
-                          className="border-slate-800 cursor-pointer hover:bg-slate-800/40"
+                          className="border-line cursor-pointer hover:bg-surface-raised/40"
                           onClick={() => setExpanded(isOpen ? null : r.id)}
                         >
                           <TableCell className="font-medium">
@@ -383,7 +383,7 @@ export default function DashboardPage() {
                           <TableCell>
                             <Badge
                               variant="secondary"
-                              className="bg-emerald-500/15 text-emerald-400"
+                              className="bg-success-subtle text-success-text"
                             >
                               {r.review_status}
                             </Badge>
@@ -391,21 +391,21 @@ export default function DashboardPage() {
                           <TableCell>
                             {score != null ? `${score}/100` : "—"}
                           </TableCell>
-                          <TableCell className="text-slate-400 text-sm">
+                          <TableCell className="text-fg-muted text-sm">
                             {new Date(r.created_at).toLocaleString()}
                           </TableCell>
                           <TableCell>
                             {isOpen ? (
-                              <ChevronUp className="h-4 w-4 text-slate-400" />
+                              <ChevronUp className="h-4 w-4 text-fg-muted" />
                             ) : (
-                              <ChevronDown className="h-4 w-4 text-slate-400" />
+                              <ChevronDown className="h-4 w-4 text-fg-muted" />
                             )}
                           </TableCell>
                         </TableRow>
                         {isOpen && (
-                          <TableRow className="border-slate-800">
-                            <TableCell colSpan={6} className="bg-slate-950/50">
-                              <pre className="text-xs text-slate-400 whitespace-pre-wrap max-h-64 overflow-auto p-3">
+                          <TableRow className="border-line">
+                            <TableCell colSpan={6} className="bg-surface-sunken/50">
+                              <pre className="text-xs text-fg-muted whitespace-pre-wrap max-h-64 overflow-auto p-3">
                                 {JSON.stringify(r.ai_feedback, null, 2)}
                               </pre>
                             </TableCell>

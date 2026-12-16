@@ -55,24 +55,24 @@ const endpoints = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#0b0f1a] text-slate-100">
+    <div className="min-h-screen bg-surface-page text-fg-default">
       {/* Nav */}
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <div className="flex items-center gap-2 font-bold text-lg">
-          <Sparkles className="h-5 w-5 text-indigo-400" />
+        <div className="flex items-center gap-2 text-title font-bold">
+          <Sparkles className="h-5 w-5 text-primary-text" />
           AI Code Reviewer
         </div>
         <div className="flex items-center gap-3">
           <Link
             href="/login"
-            className={buttonVariants({ variant: "ghost" }) + " text-slate-300"}
+            className={buttonVariants({ variant: "ghost" }) + " text-fg-secondary"}
           >
             Log in
           </Link>
           <Link
             href="/register"
             className={buttonVariants({ variant: "default" }) +
-              " bg-indigo-600 hover:bg-indigo-500"}
+              " bg-primary hover:bg-primary-hover"}
           >
             Get started
           </Link>
@@ -81,13 +81,13 @@ export default function Home() {
 
       {/* Hero */}
       <section className="mx-auto max-w-4xl px-6 pt-20 pb-16 text-center">
-        <Badge className="mb-6 border-indigo-500/40 bg-indigo-500/10 text-indigo-300">
+        <Badge className="mb-6 border-primary-tint/40 bg-primary-tint/10 text-primary-text">
           AI-Powered Code Intelligence
         </Badge>
-        <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight bg-linear-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+        <h1 className="text-h1 md:text-display bg-brand-gradient bg-clip-text text-transparent">
           Review code before it ships
         </h1>
-        <p className="mt-6 text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-6 text-body-lg text-fg-muted max-w-2xl mx-auto">
           Catch security flaws, performance bottlenecks, and outdated API usage
           in seconds. Powered by open-source language models running entirely
           on your infrastructure.
@@ -96,7 +96,7 @@ export default function Home() {
           <Link
             href="/register"
             className={buttonVariants({ size: "lg" }) +
-              " bg-indigo-600 hover:bg-indigo-500"}
+              " bg-primary hover:bg-primary-hover"}
           >
             Start reviewing <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
@@ -105,7 +105,7 @@ export default function Home() {
             target="_blank"
             rel="noreferrer"
             className={buttonVariants({ variant: "outline", size: "lg" }) +
-              " border-slate-700 text-slate-200 hover:bg-slate-800"}
+              " border-line-strong text-fg-default hover:bg-surface-raised"}
           >
             API Docs
           </a>
@@ -114,22 +114,22 @@ export default function Home() {
 
       {/* Features */}
       <section className="mx-auto max-w-6xl px-6 pb-20">
-        <h2 className="text-2xl font-bold mb-2">Why teams choose it</h2>
-        <p className="text-slate-400 mb-8">
+        <h2 className="text-h2 mb-2">Why teams choose it</h2>
+        <p className="text-fg-muted mb-8">
           First-pass review in seconds, so humans focus on what matters.
         </p>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
             <Card
               key={f.title}
-              className="border-slate-800 bg-slate-900/60 backdrop-blur hover:border-indigo-500/50 transition-colors"
+              className="border-line bg-surface-card/60 backdrop-blur hover:border-primary-tint/50 transition-colors"
             >
               <CardHeader>
-                <f.icon className="h-8 w-8 text-indigo-400 mb-2" />
+                <f.icon className="h-8 w-8 text-primary-text mb-2" />
                 <CardTitle className="text-base">{f.title}</CardTitle>
               </CardHeader>
               <CardContent>
-                <CardDescription className="text-slate-400 leading-relaxed">
+                <CardDescription className="text-fg-muted leading-relaxed">
                   {f.description}
                 </CardDescription>
               </CardContent>
@@ -140,12 +140,12 @@ export default function Home() {
 
       {/* Endpoints */}
       <section className="mx-auto max-w-6xl px-6 pb-24">
-        <h2 className="text-2xl font-bold mb-2">API Endpoints</h2>
-        <p className="text-slate-400 mb-8">
+        <h2 className="text-h2 mb-2">API Endpoints</h2>
+        <p className="text-fg-muted mb-8">
           Full interactive documentation at{" "}
           <a
             href="http://localhost:8000/docs"
-            className="text-indigo-400 hover:underline"
+            className="text-primary-text hover:underline"
             target="_blank"
             rel="noreferrer"
           >
@@ -159,28 +159,28 @@ export default function Home() {
               href="http://localhost:8000/docs"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 hover:border-indigo-500/50 hover:bg-indigo-500/5 transition-colors"
+              className="flex items-center gap-3 rounded-xl border border-line bg-surface-card/60 px-4 py-3 hover:border-primary-tint/50 hover:bg-primary-tint/5 transition-colors"
             >
               <Badge
                 variant="secondary"
                 className={
                   e.method === "POST"
-                    ? "bg-emerald-500/15 text-emerald-400"
-                    : "bg-blue-500/15 text-blue-400"
+                    ? "bg-success-subtle text-success-text"
+                    : "bg-info-subtle text-info-text"
                 }
               >
                 {e.method}
               </Badge>
               <div className="min-w-0">
                 <div className="font-mono text-sm truncate">{e.path}</div>
-                <div className="text-xs text-slate-500 truncate">{e.desc}</div>
+                <div className="text-xs text-fg-subtle truncate">{e.desc}</div>
               </div>
             </a>
           ))}
         </div>
       </section>
 
-      <footer className="border-t border-slate-800/60 py-8 text-center text-sm text-slate-500">
+      <footer className="border-t border-line/60 py-8 text-center text-sm text-fg-subtle">
         AI Code Reviewer · Open source under the MIT License
       </footer>
     </div>

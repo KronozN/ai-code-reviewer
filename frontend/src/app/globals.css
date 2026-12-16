@@ -53,6 +53,7 @@
   --palette-slate-900: #0f172a;
   --palette-slate-950: #020617;
   --palette-night: #0b0f1a; /* page background */
+  --palette-steel: #5e6576; /* auth screen background */
 
   --palette-emerald-400: #34d399;
   --palette-emerald-500: #10b981;
@@ -76,6 +77,7 @@
   --brand-primary-text: var(--palette-indigo-400);
   --brand-primary-subtle: color-mix(in oklab, var(--palette-indigo-500) 12%, transparent);
   --brand-primary-foreground: var(--palette-white);
+  --brand-primary-tint: var(--palette-indigo-500); /* use with opacity: border-primary-tint/30 */
 
   /* Secondary — supporting accents, tags, secondary badges */
   --brand-secondary: var(--palette-purple-600);
@@ -83,6 +85,7 @@
   --brand-secondary-text: var(--palette-purple-300);
   --brand-secondary-subtle: color-mix(in oklab, var(--palette-purple-500) 15%, transparent);
   --brand-secondary-foreground: var(--palette-white);
+  --brand-secondary-tint: var(--palette-purple-500);
 
   /* Tertiary — highlights, gradient ends, sparing emphasis */
   --brand-tertiary: var(--palette-pink-600);
@@ -90,6 +93,7 @@
   --brand-tertiary-text: var(--palette-pink-400);
   --brand-tertiary-subtle: color-mix(in oklab, var(--palette-pink-500) 15%, transparent);
   --brand-tertiary-foreground: var(--palette-white);
+  --brand-tertiary-tint: var(--palette-pink-500);
 
   /* Brand gradient (hero headings): primary → secondary → tertiary */
   --brand-gradient: linear-gradient(
@@ -107,11 +111,14 @@
   --surface-card: var(--palette-slate-900);   /* cards, panels */
   --surface-raised: var(--palette-slate-800); /* hover, popovers, menus */
   --surface-overlay: color-mix(in oklab, var(--palette-slate-950) 80%, transparent);
+  --surface-auth: var(--palette-steel);       /* login screen background */
+  --surface-auth-card: var(--palette-slate-700); /* login card */
 
   /* ------------------------------------------------------------------------
      2. SEMANTIC — text (most to least prominent)
      ------------------------------------------------------------------------ */
   --fg-default: var(--palette-slate-100);  /* headings, body */
+  --fg-secondary: var(--palette-slate-300); /* list items, secondary copy */
   --fg-strong: var(--palette-white);       /* max emphasis */
   --fg-muted: var(--palette-slate-400);    /* descriptions, labels */
   --fg-subtle: var(--palette-slate-500);   /* placeholders, metadata */
@@ -256,17 +263,20 @@
   --color-primary-hover: var(--brand-primary-hover);
   --color-primary-text: var(--brand-primary-text);
   --color-primary-subtle: var(--brand-primary-subtle);
+  --color-primary-tint: var(--brand-primary-tint);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary-solid: var(--brand-secondary);
   --color-secondary-hover: var(--brand-secondary-hover);
   --color-secondary-text: var(--brand-secondary-text);
   --color-secondary-subtle: var(--brand-secondary-subtle);
+  --color-secondary-tint: var(--brand-secondary-tint);
   --color-tertiary: var(--brand-tertiary);
   --color-tertiary-foreground: var(--brand-tertiary-foreground);
   --color-tertiary-hover: var(--brand-tertiary-hover);
   --color-tertiary-text: var(--brand-tertiary-text);
   --color-tertiary-subtle: var(--brand-tertiary-subtle);
+  --color-tertiary-tint: var(--brand-tertiary-tint);
 
   /* Surfaces: bg-surface-page, bg-surface-card, ... */
   --color-surface-page: var(--surface-page);
@@ -274,9 +284,12 @@
   --color-surface-card: var(--surface-card);
   --color-surface-raised: var(--surface-raised);
   --color-surface-overlay: var(--surface-overlay);
+  --color-surface-auth: var(--surface-auth);
+  --color-surface-auth-card: var(--surface-auth-card);
 
   /* Text: text-fg-default, text-fg-muted, ... */
   --color-fg-default: var(--fg-default);
+  --color-fg-secondary: var(--fg-secondary);
   --color-fg-strong: var(--fg-strong);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
@@ -285,6 +298,7 @@
   /* Borders: border-line, border-line-strong */
   --color-line: var(--border-default);
   --color-line-strong: var(--border-strong);
+  --color-line-focus: var(--border-focus);
 
   /* Status: text-success-text, bg-danger-subtle, ... */
   --color-success: var(--status-success);
@@ -383,6 +397,11 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Brand gradient fill: bg-brand-gradient (add bg-clip-text text-transparent for text) */
+@utility bg-brand-gradient {
+  background-image: var(--brand-gradient);
 }
 
 /* --------------------------------------------------------------------------
