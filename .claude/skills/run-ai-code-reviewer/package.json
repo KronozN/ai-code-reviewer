@@ -1,0 +1,8 @@
+{
+  "name": "run-ai-code-reviewer-driver",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}

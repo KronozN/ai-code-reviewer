@@ -7,7 +7,7 @@ from app.core.auth import (
     hash_password,
     verify_password,
 )
-from jose import jwt
+import jwt
 from app.core.config import settings
 
 

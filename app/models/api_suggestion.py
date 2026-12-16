@@ -4,7 +4,7 @@ API suggestion data models
 
 from datetime import datetime
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy import Column, Integer, String, Text, DateTime, JSON, Boolean, ForeignKey, Float
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -43,8 +43,8 @@ class APISuggestionCreate(BaseModel):
     breaking_changes: Optional[List[str]] = Field(None, description="List of breaking changes")
     benefits: Optional[List[str]] = Field(None, description="List of benefits of upgrading")
     
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "api_name": "Salesforce REST API",
                 "recommended_version": "v58.0",
@@ -56,7 +56,8 @@ class APISuggestionCreate(BaseModel):
                 "breaking_changes": ["Deprecated field 'old_field'", "New required parameter 'auth_token'"],
                 "benefits": ["20% performance improvement", "New bulk operations", "Enhanced security"]
             }
-        }
+        },
+    )
 
 
 class APISuggestionResponse(BaseModel):
@@ -73,8 +74,9 @@ class APISuggestionResponse(BaseModel):
     benefits: Optional[List[str]]
     created_at: datetime
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
 
 
 class APIVersionInfo(BaseModel):
@@ -89,8 +91,9 @@ class APIVersionInfo(BaseModel):
     new_features: List[str]
     breaking_changes: List[str]
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
 
 
 class APISuggestionSummary(BaseModel):
@@ -101,5 +104,6 @@ class APISuggestionSummary(BaseModel):
     average_confidence: float
     top_apis: List[Dict[str, Any]]
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+    )

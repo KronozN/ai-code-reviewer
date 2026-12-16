@@ -5,7 +5,7 @@ User data models
 import json
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, Field, EmailStr, field_validator
+from pydantic import BaseModel, Field, EmailStr, field_validator, ConfigDict
 from sqlalchemy import Column, Integer, String, DateTime, Boolean, Text
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -42,8 +42,8 @@ class UserCreate(BaseModel):
     organization: Optional[str] = Field(None, description="User's organization")
     skills: Optional[List[str]] = Field(None, description="List of user's technical skills")
     
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "email": "developer@example.com",
                 "username": "johndoe",
@@ -53,7 +53,8 @@ class UserCreate(BaseModel):
                 "organization": "Tech Corp",
                 "skills": ["Node.js", "AWS Lambda", "Docker", "REST APIs"]
             }
-        }
+        },
+    )
 
 
 class UserUpdate(BaseModel):
@@ -64,8 +65,8 @@ class UserUpdate(BaseModel):
     skills: Optional[List[str]] = Field(None, description="Updated skills list")
     is_active: Optional[bool] = Field(None, description="Account activation status")
     
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "full_name": "John Smith",
                 "role": "senior_developer",
@@ -73,7 +74,8 @@ class UserUpdate(BaseModel):
                 "skills": ["Node.js", "AWS Lambda", "Docker", "REST APIs", "GraphQL"],
                 "is_active": True
             }
-        }
+        },
+    )
 
 
 class UserResponse(BaseModel):
@@ -99,8 +101,9 @@ class UserResponse(BaseModel):
                 return None
         return v
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
 
 
 class UserLogin(BaseModel):
@@ -108,13 +111,14 @@ class UserLogin(BaseModel):
     email: EmailStr = Field(..., description="User's email address")
     password: str = Field(..., description="User's password")
     
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "email": "developer@example.com",
                 "password": "securepassword123"
             }
-        }
+        },
+    )
 
 
 class UserProfile(BaseModel):
@@ -131,5 +135,6 @@ class UserProfile(BaseModel):
     average_score: float
     created_at: datetime
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+    )

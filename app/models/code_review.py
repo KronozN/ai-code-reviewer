@@ -4,7 +4,7 @@ Code review data models
 
 from datetime import datetime
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy import Column, Integer, String, Text, DateTime, JSON, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -40,8 +40,8 @@ class CodeReviewCreate(BaseModel):
     file_path: Optional[str] = Field(None, description="Path to the file being reviewed")
     priority_score: Optional[int] = Field(0, ge=0, le=100, description="Priority score (0-100)")
     
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "project_name": "CRM API Connector",
                 "language": "nodejs",
@@ -49,7 +49,8 @@ class CodeReviewCreate(BaseModel):
                 "file_path": "src/connector.js",
                 "priority_score": 75
             }
-        }
+        },
+    )
 
 
 class CodeReviewUpdate(BaseModel):
@@ -59,8 +60,8 @@ class CodeReviewUpdate(BaseModel):
     human_review_required: Optional[bool] = Field(None, description="Whether human review is needed")
     priority_score: Optional[int] = Field(None, ge=0, le=100, description="Updated priority score")
     
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "review_status": "completed",
                 "ai_feedback": {
@@ -71,7 +72,8 @@ class CodeReviewUpdate(BaseModel):
                 "human_review_required": False,
                 "priority_score": 60
             }
-        }
+        },
+    )
 
 
 class CodeReviewResponse(BaseModel):
@@ -86,8 +88,9 @@ class CodeReviewResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
 
 
 class CodeReviewSummary(BaseModel):
@@ -99,5 +102,6 @@ class CodeReviewSummary(BaseModel):
     average_score: float
     language_distribution: Dict[str, int]
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+    )

@@ -35,7 +35,7 @@ pnpm dev   # http://localhost:3000
 
 ### Backend (FastAPI)
 
-1. **Install Dependencies** (Python 3.11+ recommended; torch 2.1.1 does not support Python 3.14)
+1. **Install Dependencies** (Python 3.11+ required by torch 2.15 and SQLAlchemy 2.1; tested on 3.11)
    ```bash
    python3.11 -m venv .venv
    source .venv/bin/activate

@@ -35,7 +35,7 @@ class AIEngine:
             use_accelerator = torch.cuda.is_available() or torch.backends.mps.is_available()
             dtype = torch.float16 if use_accelerator else torch.float32
             self.model = AutoModelForCausalLM.from_pretrained(
-                settings.LLM_MODEL_NAME, torch_dtype=dtype
+                settings.LLM_MODEL_NAME, dtype=dtype
             )
 
             # Set model to evaluation mode

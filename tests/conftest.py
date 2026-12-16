@@ -7,7 +7,7 @@ import uuid
 
 # Must be set before app modules are imported (engine is created at import time)
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test_acr.db")
-os.environ.setdefault("SECRET_KEY", "test-secret-key-for-pytest")
+os.environ.setdefault("SECRET_KEY", "test-secret-key-for-pytest-at-least-32-bytes")
 
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
@@ -18,11 +18,14 @@ TEST_DB = "test_acr.db"
 @pytest_asyncio.fixture
 async def client():
     """HTTP client bound to the FastAPI app with a fresh schema"""
+    from app.core.database import engine, init_db
+    from app.main import app
+
+    # SQLAlchemy 2.1 pools aiosqlite file connections: close them before
+    # deleting the file, or they keep writing to the unlinked (read-only) inode.
+    await engine.dispose()
     if os.path.exists(TEST_DB):
         os.remove(TEST_DB)
-
-    from app.core.database import init_db
-    from app.main import app
 
     await init_db()
     async with AsyncClient(
