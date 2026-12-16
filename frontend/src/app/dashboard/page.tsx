@@ -272,7 +272,7 @@ export default function DashboardPage() {
             <CardContent className="space-y-6">
               {(feedback.issues?.length ?? 0) > 0 && (
                 <div>
-                  <h3 className="font-semibold mb-2 text-red-300">Issues</h3>
+                  <h3 className="text-title mb-2 text-red-300">Issues</h3>
                   <ul className="space-y-2">
                     {feedback.issues?.map((issue, i: number) => (
                       <li
@@ -294,7 +294,7 @@ export default function DashboardPage() {
               )}
               {(result.feedback.recommendations?.length ?? 0) > 0 && (
                 <div>
-                  <h3 className="font-semibold mb-2 text-indigo-300">
+                  <h3 className="text-title mb-2 text-indigo-300">
                     Recommendations
                   </h3>
                   <ul className="space-y-2">
@@ -314,7 +314,7 @@ export default function DashboardPage() {
               )}
               {result.suggestions?.length > 0 && (
                 <div>
-                  <h3 className="font-semibold mb-2 text-emerald-300">
+                  <h3 className="text-title mb-2 text-emerald-300">
                     API Suggestions
                   </h3>
                   <ul className="space-y-2">

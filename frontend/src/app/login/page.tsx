@@ -48,19 +48,19 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0f1a] text-slate-100 flex items-center justify-center px-6">
-      <Card className="w-full max-w-md border-slate-800 bg-slate-900/70">
+    <div className="min-h-screen bg-[#5e6576] text-slate-900 flex items-center justify-center px-6">
+      <Card className="w-full max-w-md border-slate-800 bg-slate-700/95">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center gap-2 mb-2">
             <Sparkles className="h-6 w-6 text-indigo-400" />
-            <span className="text-xl font-bold">AI Code Reviewer</span>
+            <span className="text-xl font-bold text-slate-400">AI Code Reviewer</span>
           </div>
-          <CardDescription className="text-slate-400">
+          <CardDescription className="text-slate-200">
             Log in to your account
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={onSubmit} className="space-y-4">
+          <form onSubmit={onSubmit} className="space-y-4 text-slate-200">
             <div className="space-y-2">
               <Label htmlFor="username">Email or username</Label>
               <Input
@@ -93,7 +93,7 @@ export default function LoginPage() {
             </Button>
           </form>
           <p className="mt-6 text-center text-sm text-slate-400">
-            No account?{" "}
+            Don't have an account?{" "}
             <Link href="/register" className="text-indigo-400 hover:underline">
               Sign up
             </Link>

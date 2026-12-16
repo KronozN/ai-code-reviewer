@@ -4,41 +4,378 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ==========================================================================
+   AI Code Reviewer — design tokens
+   --------------------------------------------------------------------------
+   Change values here, not in components. Three tiers, each built on the one
+   above it:
+
+     1. Palette     raw color values (--palette-*). Never use directly in UI.
+     2. Semantic    what a value is FOR: brand colors, surfaces, text,
+                    borders, status, typography, radius.
+     3. Mappings    (a) shadcn/ui variables, so the components follow the brand
+                    (b) Tailwind utilities in @theme below, e.g.
+                        bg-primary  text-fg-muted  bg-surface-card
+                        text-h1  text-body-sm  font-heading
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. PALETTE
+     ------------------------------------------------------------------------ */
+  --palette-indigo-300: #a5b4fc;
+  --palette-indigo-400: #818cf8;
+  --palette-indigo-500: #6366f1;
+  --palette-indigo-600: #4f46e5;
+  --palette-indigo-700: #4338ca;
+
+  --palette-purple-300: #d8b4fe;
+  --palette-purple-400: #c084fc;
+  --palette-purple-500: #a855f7;
+  --palette-purple-600: #9333ea;
+  --palette-purple-700: #7e22ce;
+
+  --palette-pink-300: #f9a8d4;
+  --palette-pink-400: #f472b6;
+  --palette-pink-500: #ec4899;
+  --palette-pink-600: #db2777;
+  --palette-pink-700: #be185d;
+
+  --palette-slate-50: #f8fafc;
+  --palette-slate-100: #f1f5f9;
+  --palette-slate-200: #e2e8f0;
+  --palette-slate-300: #cbd5e1;
+  --palette-slate-400: #94a3b8;
+  --palette-slate-500: #64748b;
+  --palette-slate-600: #475569;
+  --palette-slate-700: #334155;
+  --palette-slate-800: #1e293b;
+  --palette-slate-900: #0f172a;
+  --palette-slate-950: #020617;
+  --palette-night: #0b0f1a; /* page background */
+
+  --palette-emerald-400: #34d399;
+  --palette-emerald-500: #10b981;
+  --palette-amber-400: #fbbf24;
+  --palette-amber-500: #f59e0b;
+  --palette-red-400: #f87171;
+  --palette-red-500: #ef4444;
+  --palette-blue-400: #60a5fa;
+  --palette-blue-500: #3b82f6;
+  --palette-white: #ffffff;
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC — brand colors
+     Each brand color has: base (fills, buttons), hover, text (readable
+     on dark surfaces), subtle (tinted backgrounds), foreground (text placed
+     ON the base color).
+     ------------------------------------------------------------------------ */
+  /* Primary — main actions, links, focus */
+  --brand-primary: var(--palette-indigo-600);
+  --brand-primary-hover: var(--palette-indigo-500);
+  --brand-primary-text: var(--palette-indigo-400);
+  --brand-primary-subtle: color-mix(in oklab, var(--palette-indigo-500) 12%, transparent);
+  --brand-primary-foreground: var(--palette-white);
+
+  /* Secondary — supporting accents, tags, secondary badges */
+  --brand-secondary: var(--palette-purple-600);
+  --brand-secondary-hover: var(--palette-purple-500);
+  --brand-secondary-text: var(--palette-purple-300);
+  --brand-secondary-subtle: color-mix(in oklab, var(--palette-purple-500) 15%, transparent);
+  --brand-secondary-foreground: var(--palette-white);
+
+  /* Tertiary — highlights, gradient ends, sparing emphasis */
+  --brand-tertiary: var(--palette-pink-600);
+  --brand-tertiary-hover: var(--palette-pink-500);
+  --brand-tertiary-text: var(--palette-pink-400);
+  --brand-tertiary-subtle: color-mix(in oklab, var(--palette-pink-500) 15%, transparent);
+  --brand-tertiary-foreground: var(--palette-white);
+
+  /* Brand gradient (hero headings): primary → secondary → tertiary */
+  --brand-gradient: linear-gradient(
+    to right,
+    var(--palette-indigo-400),
+    var(--palette-purple-400),
+    var(--palette-pink-400)
+  );
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC — surfaces (back to front)
+     ------------------------------------------------------------------------ */
+  --surface-page: var(--palette-night);      /* app background */
+  --surface-sunken: var(--palette-slate-950); /* inputs, code areas */
+  --surface-card: var(--palette-slate-900);   /* cards, panels */
+  --surface-raised: var(--palette-slate-800); /* hover, popovers, menus */
+  --surface-overlay: color-mix(in oklab, var(--palette-slate-950) 80%, transparent);
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC — text (most to least prominent)
+     ------------------------------------------------------------------------ */
+  --fg-default: var(--palette-slate-100);  /* headings, body */
+  --fg-strong: var(--palette-white);       /* max emphasis */
+  --fg-muted: var(--palette-slate-400);    /* descriptions, labels */
+  --fg-subtle: var(--palette-slate-500);   /* placeholders, metadata */
+  --fg-inverse: var(--palette-slate-900);  /* text on light fills */
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC — borders
+     ------------------------------------------------------------------------ */
+  --border-default: var(--palette-slate-800);
+  --border-strong: var(--palette-slate-700);
+  --border-focus: var(--palette-indigo-500);
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC — status (base + text + subtle background)
+     ------------------------------------------------------------------------ */
+  --status-success: var(--palette-emerald-500);
+  --status-success-text: var(--palette-emerald-400);
+  --status-success-subtle: color-mix(in oklab, var(--palette-emerald-500) 15%, transparent);
+  --status-warning: var(--palette-amber-500);
+  --status-warning-text: var(--palette-amber-400);
+  --status-warning-subtle: color-mix(in oklab, var(--palette-amber-500) 15%, transparent);
+  --status-danger: var(--palette-red-500);
+  --status-danger-text: var(--palette-red-400);
+  --status-danger-subtle: color-mix(in oklab, var(--palette-red-500) 15%, transparent);
+  --status-info: var(--palette-blue-500);
+  --status-info-text: var(--palette-blue-400);
+  --status-info-subtle: color-mix(in oklab, var(--palette-blue-500) 15%, transparent);
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC — typography
+     Fonts are loaded by next/font in app/layout.tsx (--font-geist-*).
+     ------------------------------------------------------------------------ */
+  --font-family-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-family-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-family-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  /* Type scale, largest to smallest: size / line-height / weight / tracking */
+  --type-display-size: 3.75rem;    /* 60px  hero headline   */
+  --type-display-leading: 1.05;
+  --type-display-weight: var(--font-weight-extrabold);
+  --type-display-tracking: -0.025em;
+
+  --type-h1-size: 3rem;            /* 48px  page title      */
+  --type-h1-leading: 1.1;
+  --type-h1-weight: var(--font-weight-extrabold);
+  --type-h1-tracking: -0.025em;
+
+  --type-h2-size: 1.875rem;        /* 30px  section heading */
+  --type-h2-leading: 1.2;
+  --type-h2-weight: var(--font-weight-bold);
+  --type-h2-tracking: -0.02em;
+
+  --type-h3-size: 1.5rem;          /* 24px  sub-section     */
+  --type-h3-leading: 1.3;
+  --type-h3-weight: var(--font-weight-bold);
+  --type-h3-tracking: -0.015em;
+
+  --type-h4-size: 1.25rem;         /* 20px  group heading   */
+  --type-h4-leading: 1.4;
+  --type-h4-weight: var(--font-weight-semibold);
+  --type-h4-tracking: -0.01em;
+
+  --type-title-size: 1.125rem;     /* 18px  card title      */
+  --type-title-leading: 1.4;
+  --type-title-weight: var(--font-weight-semibold);
+  --type-title-tracking: 0;
+
+  --type-subtitle-size: 1rem;      /* 16px  card subtitle   */
+  --type-subtitle-leading: 1.5;
+  --type-subtitle-weight: var(--font-weight-medium);
+  --type-subtitle-tracking: 0;
+
+  --type-body-lg-size: 1.125rem;   /* 18px  lead paragraph  */
+  --type-body-lg-leading: 1.65;
+  --type-body-size: 1rem;          /* 16px  default text    */
+  --type-body-leading: 1.6;
+  --type-body-sm-size: 0.875rem;   /* 14px  dense UI text   */
+  --type-body-sm-leading: 1.5;
+  --type-caption-size: 0.75rem;    /* 12px  meta, badges    */
+  --type-caption-leading: 1.4;
+  --type-overline-size: 0.75rem;   /* 12px  UPPERCASE label */
+  --type-overline-leading: 1.4;
+  --type-overline-tracking: 0.08em;
+
+  --type-code-size: 0.875rem;      /* 14px  code blocks     */
+  --type-code-leading: 1.6;
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC — shape
+     ------------------------------------------------------------------------ */
+  --radius: 0.625rem;
+
+  /* ------------------------------------------------------------------------
+     3a. MAPPINGS — shadcn/ui variables (consumed by components/ui/*)
+     ------------------------------------------------------------------------ */
+  --background: var(--surface-page);
+  --foreground: var(--fg-default);
+  --card: var(--surface-card);
+  --card-foreground: var(--fg-default);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--fg-default);
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-primary-foreground);
+  --secondary: var(--brand-secondary-subtle);
+  --secondary-foreground: var(--brand-secondary-text);
+  --muted: var(--surface-raised);
+  --muted-foreground: var(--fg-muted);
+  --accent: var(--surface-raised);
+  --accent-foreground: var(--fg-default);
+  --destructive: var(--status-danger);
+  --border: var(--border-default);
+  --input: var(--border-default);
+  --ring: var(--border-focus);
+  --chart-1: var(--palette-indigo-400);
+  --chart-2: var(--palette-purple-400);
+  --chart-3: var(--palette-pink-400);
+  --chart-4: var(--palette-emerald-400);
+  --chart-5: var(--palette-amber-400);
+  --sidebar: var(--surface-card);
+  --sidebar-foreground: var(--fg-default);
+  --sidebar-primary: var(--brand-primary);
+  --sidebar-primary-foreground: var(--brand-primary-foreground);
+  --sidebar-accent: var(--surface-raised);
+  --sidebar-accent-foreground: var(--fg-default);
+  --sidebar-border: var(--border-default);
+  --sidebar-ring: var(--border-focus);
+}
+
+/* --------------------------------------------------------------------------
+   3b. MAPPINGS — Tailwind utilities
+   -------------------------------------------------------------------------- */
 @theme inline {
+  /* Brand: bg-primary, text-primary-text, bg-secondary-subtle, ... */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-primary-text: var(--brand-primary-text);
+  --color-primary-subtle: var(--brand-primary-subtle);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-solid: var(--brand-secondary);
+  --color-secondary-hover: var(--brand-secondary-hover);
+  --color-secondary-text: var(--brand-secondary-text);
+  --color-secondary-subtle: var(--brand-secondary-subtle);
+  --color-tertiary: var(--brand-tertiary);
+  --color-tertiary-foreground: var(--brand-tertiary-foreground);
+  --color-tertiary-hover: var(--brand-tertiary-hover);
+  --color-tertiary-text: var(--brand-tertiary-text);
+  --color-tertiary-subtle: var(--brand-tertiary-subtle);
+
+  /* Surfaces: bg-surface-page, bg-surface-card, ... */
+  --color-surface-page: var(--surface-page);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-card: var(--surface-card);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
+
+  /* Text: text-fg-default, text-fg-muted, ... */
+  --color-fg-default: var(--fg-default);
+  --color-fg-strong: var(--fg-strong);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-inverse: var(--fg-inverse);
+
+  /* Borders: border-line, border-line-strong */
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+
+  /* Status: text-success-text, bg-danger-subtle, ... */
+  --color-success: var(--status-success);
+  --color-success-text: var(--status-success-text);
+  --color-success-subtle: var(--status-success-subtle);
+  --color-warning: var(--status-warning);
+  --color-warning-text: var(--status-warning-text);
+  --color-warning-subtle: var(--status-warning-subtle);
+  --color-danger: var(--status-danger);
+  --color-danger-text: var(--status-danger-text);
+  --color-danger-subtle: var(--status-danger-subtle);
+  --color-info: var(--status-info);
+  --color-info-text: var(--status-info-text);
+  --color-info-subtle: var(--status-info-subtle);
+
+  /* shadcn semantic colors */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Fonts: font-sans, font-heading, font-mono */
+  --font-sans: var(--font-family-sans);
+  --font-heading: var(--font-family-heading);
+  --font-mono: var(--font-family-mono);
+
+  /* Type scale: text-display, text-h1 … text-caption (size + leading + weight) */
+  --text-display: var(--type-display-size);
+  --text-display--line-height: var(--type-display-leading);
+  --text-display--font-weight: var(--type-display-weight);
+  --text-display--letter-spacing: var(--type-display-tracking);
+  --text-h1: var(--type-h1-size);
+  --text-h1--line-height: var(--type-h1-leading);
+  --text-h1--font-weight: var(--type-h1-weight);
+  --text-h1--letter-spacing: var(--type-h1-tracking);
+  --text-h2: var(--type-h2-size);
+  --text-h2--line-height: var(--type-h2-leading);
+  --text-h2--font-weight: var(--type-h2-weight);
+  --text-h2--letter-spacing: var(--type-h2-tracking);
+  --text-h3: var(--type-h3-size);
+  --text-h3--line-height: var(--type-h3-leading);
+  --text-h3--font-weight: var(--type-h3-weight);
+  --text-h3--letter-spacing: var(--type-h3-tracking);
+  --text-h4: var(--type-h4-size);
+  --text-h4--line-height: var(--type-h4-leading);
+  --text-h4--font-weight: var(--type-h4-weight);
+  --text-h4--letter-spacing: var(--type-h4-tracking);
+  --text-title: var(--type-title-size);
+  --text-title--line-height: var(--type-title-leading);
+  --text-title--font-weight: var(--type-title-weight);
+  --text-subtitle: var(--type-subtitle-size);
+  --text-subtitle--line-height: var(--type-subtitle-leading);
+  --text-subtitle--font-weight: var(--type-subtitle-weight);
+  --text-body-lg: var(--type-body-lg-size);
+  --text-body-lg--line-height: var(--type-body-lg-leading);
+  --text-body: var(--type-body-size);
+  --text-body--line-height: var(--type-body-leading);
+  --text-body-sm: var(--type-body-sm-size);
+  --text-body-sm--line-height: var(--type-body-sm-leading);
+  --text-caption: var(--type-caption-size);
+  --text-caption--line-height: var(--type-caption-leading);
+  --text-overline: var(--type-overline-size);
+  --text-overline--line-height: var(--type-overline-leading);
+  --text-overline--letter-spacing: var(--type-overline-tracking);
+  --text-code: var(--type-code-size);
+  --text-code--line-height: var(--type-code-leading);
+
+  /* Radius scale */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,83 +385,30 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
+/* --------------------------------------------------------------------------
+   Base element styles — plain HTML follows the hierarchy by default.
+   Utility classes on an element still override these.
+   -------------------------------------------------------------------------- */
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    color-scheme: dark;
   }
+  body {
+    @apply bg-background text-foreground text-body;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading text-fg-default;
+  }
+  h1 { @apply text-h1; }
+  h2 { @apply text-h2; }
+  h3 { @apply text-h3; }
+  h4 { @apply text-h4; }
+  h5 { @apply text-title; }
+  h6 { @apply text-subtitle; }
+  small { @apply text-caption; }
+  code, kbd, pre, samp { @apply font-mono text-code; }
 }
