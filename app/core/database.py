@@ -2,10 +2,10 @@
 Database connection and session management
 """
 
-import asyncio
 import json
 from typing import AsyncGenerator
 from sqlalchemy import inspect, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.pool import NullPool
@@ -104,9 +104,15 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
     async with AsyncSessionLocal() as session:
         try:
             yield session
-        except Exception as e:
+        except SQLAlchemyError as e:
             await session.rollback()
-            logger.error(f"Database session error: {e}")
+            # Type only: DB error text can contain SQL and parameter values
+            logger.error("Database session error: %s", type(e).__name__)
+            raise
+        except BaseException:
+            # Request errors (validation, HTTP 4xx) propagate through here too: roll back,
+            # but don't log them as database errors (their text can hold user input)
+            await session.rollback()
             raise
         finally:
             await session.close()

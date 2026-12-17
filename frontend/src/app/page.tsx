@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
-import { API_URL } from "@/lib/api";
+import { API_DOCS_URL } from "@/lib/config/env";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -104,7 +104,7 @@ export default function Home() {
             Start reviewing <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
           <a
-            href={`${API_URL}/docs`}
+            href={API_DOCS_URL}
             target="_blank"
             rel="noreferrer"
             className={buttonVariants({ variant: "outline", size: "lg" }) +
@@ -147,7 +147,7 @@ export default function Home() {
         <p className="text-fg-muted mb-8">
           Full interactive documentation at{" "}
           <a
-            href={`${API_URL}/docs`}
+            href={API_DOCS_URL}
             className="text-primary-text hover:underline"
             target="_blank"
             rel="noreferrer"
@@ -159,7 +159,7 @@ export default function Home() {
           {endpoints.map((e) => (
             <a
               key={e.path}
-              href={`${API_URL}/docs`}
+              href={API_DOCS_URL}
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-3 rounded-xl border border-line bg-surface-card/60 px-4 py-3 hover:border-primary-tint/50 hover:bg-primary-tint/5 transition-colors"

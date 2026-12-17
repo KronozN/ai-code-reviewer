@@ -94,6 +94,12 @@ The application uses environment variables for configuration. See `env.example` 
 
 ## Security
 
+See [SECURITY_AUDIT.md](SECURITY_AUDIT.md) for the full audit and [ARCHITECTURE.md](ARCHITECTURE.md) for the code layout.
+
+- **Errors**: every error response is `{"detail": ..., "error": {"code", "message", "request_id"}}`. Server errors never include internals, and validation errors never echo submitted values. Each response carries an `X-Request-ID` that also appears in the logs.
+- **Logs**: JSON in production, text in development; tokens, passwords and URL credentials are redacted.
+- **Frontend**: served with a Content-Security-Policy (scripts from this site only, network calls only to the API) and standard security headers.
+- **Production**: refuses to start with a weak `SECRET_KEY` or `ALLOWED_HOSTS=*`.
 - **Authentication**: passwords hashed with Argon2id (`pwdlib`); older PBKDF2 hashes are upgraded on next login. JWTs (PyJWT) are pinned to the configured HMAC algorithm and must carry `exp` and `sub`.
 - **Authorization**: users can only read their own reviews. Others' review IDs return 404. Registration always creates a `developer`.
 - **Input validation**: strict request models reject unknown fields, unsupported languages, control characters and oversized input (`MAX_CODE_CHARS`, default 100,000). Request bodies over `MAX_REQUEST_BYTES` (1 MiB) get 413.

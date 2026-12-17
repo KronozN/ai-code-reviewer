@@ -22,6 +22,9 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     is_active = Column(Boolean, default=True)
     is_superuser = Column(Boolean, default=False)
+    # SECURITY: copied into every JWT as "ver". Bumping it revokes all tokens
+    # issued earlier (logout everywhere). Nullable so the additive migration can add it.
+    token_version = Column(Integer, nullable=True, default=0)
     role = Column(String(50), default="developer")  # developer, reviewer, admin
     organization = Column(String(255), nullable=True)
     skills = Column(Text, nullable=True)  # JSON string of skills

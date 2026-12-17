@@ -1,14 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { getToken } from "@/lib/api";
+import { useRedirectIfSignedIn } from "@/hooks/useAuth";
+import { ROUTES } from "@/constants";
 
-/** Signed-in users skip the marketing page (and login/register) and land on their dashboard. */
-export function RedirectIfSignedIn({ to = "/dashboard" }: { to?: string }) {
-  const router = useRouter();
-  useEffect(() => {
-    if (getToken()) router.replace(to);
-  }, [router, to]);
+/** Server pages can't use hooks: this renders nothing and sends signed-in users on. */
+export function RedirectIfSignedIn({ to = ROUTES.dashboard }: { to?: string }) {
+  useRedirectIfSignedIn(to);
   return null;
 }

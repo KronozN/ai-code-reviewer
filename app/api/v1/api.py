@@ -20,6 +20,7 @@ from app.core.auth import (
     create_access_token,
     get_current_user,
     hash_password,
+    token_claims,
     verify_and_update_password,
 )
 from app.core.config import settings
@@ -149,14 +150,15 @@ class TokenResponse(BaseModel):
 )
 async def register(payload: UserCreate, db: AsyncSession = Depends(get_db)):
     """Register a new user and return an access token"""
+    email = payload.email.strip().lower()  # emails are matched case-insensitively
     existing = await db.execute(
-        select(User).where((User.email == payload.email) | (User.username == payload.username))
+        select(User).where((func.lower(User.email) == email) | (User.username == payload.username))
     )
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email or username already registered")
 
     user = User(
-        email=payload.email,
+        email=email,
         username=payload.username,
         full_name=payload.full_name,
         hashed_password=hash_password(payload.password),
@@ -168,7 +170,7 @@ async def register(payload: UserCreate, db: AsyncSession = Depends(get_db)):
     await db.commit()
     await db.refresh(user)
 
-    token = create_access_token({"sub": str(user.id)})
+    token = create_access_token(token_claims(user))
     return TokenResponse(access_token=token, user=user)
 
 
@@ -186,8 +188,9 @@ async def login(
     # Second limit per account, so guesses spread across many IPs still get throttled
     await enforce("login-account", identifier, settings.RATE_LIMIT_AUTH_PER_MINUTE)
 
+    # Email: case-insensitive (bound parameter, no SQL built from input); username: exact
     result = await db.execute(
-        select(User).where((User.email == form_data.username) | (User.username == form_data.username))
+        select(User).where((func.lower(User.email) == identifier) | (User.username == form_data.username.strip()))
     )
     user = result.scalar_one_or_none()
     # Always run a hash check (dummy hash for unknown users) so timing doesn't reveal accounts
@@ -207,7 +210,7 @@ async def login(
         await db.commit()
         await db.refresh(user)
 
-    token = create_access_token({"sub": str(user.id)})
+    token = create_access_token(token_claims(user))
     return TokenResponse(access_token=token, user=user)
 
 
@@ -232,6 +235,21 @@ def _score_of(feedback: Dict[str, Any]) -> Optional[int]:
         return max(0, min(100, int(feedback["feedback"]["overall_score"])))
     except (KeyError, TypeError, ValueError):
         return None
+
+
+@router.post("/auth/logout-all", status_code=status.HTTP_204_NO_CONTENT)
+async def logout_all(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """
+    SECURITY: revoke every access token issued to this user so far, on all devices,
+    by bumping the token version that get_current_user checks.
+    """
+    current_user.token_version = (current_user.token_version or 0) + 1
+    await db.commit()
+    logger.info("All tokens revoked for user %s", current_user.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/review", response_model=ReviewResult)

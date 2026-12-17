@@ -127,6 +127,17 @@ class Settings(BaseSettings):
         return self.ENABLE_DOCS if self.ENABLE_DOCS is not None else not self.is_production
 
     @model_validator(mode="after")
+    def check_allowed_hosts(self):
+        """SECURITY: in production the Host header must be checked (blocks Host-header
+        poisoning and DNS rebinding); a wildcard is refused at startup."""
+        if self.is_production and (not self.ALLOWED_HOSTS or "*" in self.ALLOWED_HOSTS):
+            raise ValueError(
+                "ALLOWED_HOSTS must list the API's real host names in production (no '*'), "
+                "e.g. ALLOWED_HOSTS=api.example.com"
+            )
+        return self
+
+    @model_validator(mode="after")
     def check_secret_key(self):
         weak = (
             self.SECRET_KEY in INSECURE_SECRET_KEYS

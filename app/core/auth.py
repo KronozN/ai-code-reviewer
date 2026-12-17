@@ -77,6 +77,11 @@ def verify_password(password: str, hashed: str) -> bool:
     return verify_and_update_password(password, hashed)[0]
 
 
+def token_claims(user: User) -> dict:
+    """Claims identifying a user in an access token: subject and revocation version."""
+    return {"sub": str(user.id), "ver": user.token_version or 0}
+
+
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     """Create a JWT access token"""
     now = datetime.now(timezone.utc)
@@ -106,11 +111,16 @@ async def get_current_user(
             options={"require": ["exp", "sub"]},
         )
         user_id = int(payload["sub"])
+        # Tokens issued before versioning carry no "ver": treat as version 0
+        token_version = int(payload.get("ver", 0))
     except (jwt.InvalidTokenError, KeyError, TypeError, ValueError):
         raise credentials_exception
 
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if user is None or not user.is_active:
+        raise credentials_exception
+    # SECURITY: revoked by /auth/logout-all (or any future password change)
+    if token_version != (user.token_version or 0):
         raise credentials_exception
     return user

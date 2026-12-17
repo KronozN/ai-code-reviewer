@@ -268,6 +268,7 @@ def test_production_refuses_weak_secret_key(monkeypatch):
 
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("SECRET_KEY", "your-secret-key-here-change-in-production")
+    monkeypatch.setenv("ALLOWED_HOSTS", "api.example.com")
     with pytest.raises(ValidationError, match="SECRET_KEY"):
         Settings(_env_file=None)
 
@@ -277,6 +278,7 @@ def test_docs_disabled_in_production_by_default(monkeypatch):
 
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("SECRET_KEY", "k" * 48)
+    monkeypatch.setenv("ALLOWED_HOSTS", "api.example.com")
     assert Settings(_env_file=None).docs_enabled is False
 
 

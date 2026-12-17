@@ -80,7 +80,7 @@ SK=.claude/skills/run-ai-code-reviewer; kill $(cat $SK/.run/backend.pid) $(cat $
 ## Test
 
 ```bash
-.venv/bin/pytest -q                  # 65 tests (tests/test_security.py covers the hardening); AI engine mocked
+.venv/bin/pytest -q                  # 111 tests (test_security, test_hardening, test_dashboard); AI engine mocked
 (cd frontend && pnpm lint)           # CI also runs: pnpm build
 ```
 

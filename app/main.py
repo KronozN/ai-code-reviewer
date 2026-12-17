@@ -12,7 +12,9 @@ import uvicorn
 from contextlib import asynccontextmanager
 
 from app.core.config import settings
+from app.core.errors import register_exception_handlers
 from app.core.logging import setup_logging
+from app.core.request_context import RequestIDMiddleware
 from app.api.v1.api import api_router
 from app.core.database import close_db, init_db
 from app.core.middleware import BodySizeLimitMiddleware, SecurityHeadersMiddleware
@@ -55,7 +57,7 @@ def create_app() -> FastAPI:
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["Authorization", "Content-Type"],
-        expose_headers=["X-Total-Count", "Content-Disposition"],
+        expose_headers=["X-Total-Count", "Content-Disposition", "X-Request-ID"],
         max_age=600,
     )
     
@@ -66,6 +68,10 @@ def create_app() -> FastAPI:
     
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_production)
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.MAX_REQUEST_BYTES)
+    # Outermost: every response (including errors from the layers above) gets an X-Request-ID
+    app.add_middleware(RequestIDMiddleware)
+
+    register_exception_handlers(app)
 
     # Include API routes
     app.include_router(api_router, prefix="/api/v1")

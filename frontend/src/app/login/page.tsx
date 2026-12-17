@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,40 +10,14 @@ import {
   CardDescription,
   CardHeader,
 } from "@/components/ui/card";
-import { API_URL, setToken, TokenResponse } from "@/lib/api";
+import { LIMITS, ROUTES } from "@/constants";
+import { useRedirectIfSignedIn } from "@/hooks/useAuth";
+import { useLoginForm } from "@/hooks/useAuthForms";
 import { Sparkles } from "lucide-react";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-    try {
-      const body = new URLSearchParams({ username, password });
-      const res = await fetch(`${API_URL}/api/v1/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body,
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail ?? "Login failed");
-      }
-      const data: TokenResponse = await res.json();
-      setToken(data.access_token);
-      router.push("/dashboard");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
-    } finally {
-      setLoading(false);
-    }
-  }
+  useRedirectIfSignedIn();
+  const { username, setUsername, password, setPassword, error, loading, submit } = useLoginForm();
 
   return (
     <div className="min-h-screen bg-surface-auth text-fg-inverse flex items-center justify-center px-6">
@@ -60,7 +32,7 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={onSubmit} className="space-y-4 text-fg-default">
+          <form onSubmit={submit} className="space-y-4 text-fg-default">
             <div className="space-y-2">
               <Label htmlFor="username">Email or username</Label>
               <Input
@@ -68,6 +40,8 @@ export default function LoginPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="you@example.com"
+                autoComplete="username"
+                maxLength={255}
                 required
                 className="bg-surface-sunken border-line"
               />
@@ -79,11 +53,13 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                maxLength={LIMITS.passwordMax}
                 required
                 className="bg-surface-sunken border-line"
               />
             </div>
-            {error && <p className="text-sm text-danger-text">{error}</p>}
+            {error && <p role="alert" className="text-sm text-danger-text">{error}</p>}
             <Button
               type="submit"
               className="w-full bg-primary hover:bg-primary-hover"
@@ -94,7 +70,7 @@ export default function LoginPage() {
           </form>
           <p className="mt-6 text-center text-sm text-fg-muted">
             {"Don't have an account?"}{" "}
-            <Link href="/register" className="text-primary-text hover:underline">
+            <Link href={ROUTES.register} className="text-primary-text hover:underline">
               Sign up
             </Link>
           </p>

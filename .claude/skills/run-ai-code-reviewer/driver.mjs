@@ -50,14 +50,16 @@ async function flow(page) {
   await ss(page, "01-register");
   await page.click('button[type="submit"]');
   await page.waitForURL("**/dashboard");
+  // The form is hidden (and lazy-loaded) until "New review" is clicked
+  await page.getByRole("button", { name: "New review" }).click();
   await page.getByText("Submit code for review").waitFor();
   log({ step: "registered", username: u.username });
   await ss(page, "02-dashboard");
 
   await page.fill("#project_name", "driver-smoke");
   // Language is a Base UI Select (not a native <select>): open the combobox, click the option.
-  await page.getByRole("combobox").click();
-  await page.getByRole("option", { name: LANGUAGE, exact: true }).click();
+  await page.locator('[data-slot="select-trigger"]').click();
+  await page.getByRole("listbox").getByRole("option", { name: LANGUAGE, exact: true }).click();
   await page.fill("#file_path", "src/client.js");
   await page.fill("#code_content", SAMPLE_CODE);
   await page.getByRole("button", { name: "Run AI review" }).click();

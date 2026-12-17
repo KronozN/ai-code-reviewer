@@ -1,52 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { apiFetch, FeedbackIssue, ReviewDetail, SimilarReview } from "@/lib/api";
+import { useReviewDetail } from "@/hooks/useReviewDetail";
+import { useCopyToClipboard } from "@/hooks/useUi";
+import { EXTERNAL_LINK_REL, safeHref } from "@/lib/security/url";
+import { documentationLinks, groupIssuesByCategory, normalizeIssues } from "@/utils/feedback";
+import { formatDate, formatDateTime, formatPercent, formatScore, numberedLines } from "@/utils/formatters";
+import { scoreBadgeClass, severityBadgeClass } from "@/utils/score";
 import { ExternalLink, FileCode2, Loader2, X, Copy, Check } from "lucide-react";
-
-const CATEGORY_LABEL: Record<string, string> = {
-  security: "Security",
-  performance: "Performance",
-  code_quality: "Code quality",
-  api_integration: "API integration",
-  documentation: "Documentation",
-};
-
-const SEVERITY_STYLE: Record<string, string> = {
-  critical: "bg-danger-subtle text-danger-text",
-  high: "bg-warning-subtle text-warning-text",
-  medium: "bg-info-subtle text-info-text",
-  low: "bg-surface-raised text-fg-muted",
-};
-
-export function scoreBadgeClass(score: number | null | undefined) {
-  if (score == null) return "bg-surface-raised text-fg-muted";
-  return score >= 80
-    ? "bg-success-subtle text-success-text"
-    : score >= 60
-      ? "bg-warning-subtle text-warning-text"
-      : "bg-danger-subtle text-danger-text";
-}
-
-/** Only render links the API validated as http(s); belt-and-braces against javascript: URLs. */
-function safeHref(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const u = new URL(url);
-    return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : null;
-  } catch {
-    return null;
-  }
-}
 
 function ExtLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a
       href={href}
       target="_blank"
-      rel="noopener noreferrer"
+      rel={EXTERNAL_LINK_REL}
       className="inline-flex items-center gap-1.5 text-body-sm text-primary-text hover:underline break-all"
     >
       {children}
@@ -65,45 +34,13 @@ export function ReviewDetailPanel({
   onClose: () => void;
   onOpenReview: (id: number) => void;
 }) {
-  const [detail, setDetail] = useState<ReviewDetail | null>(null);
-  const [similar, setSimilar] = useState<SimilarReview[] | null>(null);
-  const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    // State starts empty for each review: the parent mounts this with key={reviewId}
-    let cancelled = false;
-    apiFetch<ReviewDetail>(`/api/v1/reviews/${reviewId}`)
-      .then((d) => !cancelled && setDetail(d))
-      .catch((e) => !cancelled && setError(e.message));
-    apiFetch<SimilarReview[]>(`/api/v1/reviews/${reviewId}/similar?limit=5`)
-      .then((s) => !cancelled && setSimilar(s))
-      .catch(() => !cancelled && setSimilar([]));
-    return () => {
-      cancelled = true;
-    };
-  }, [reviewId]);
-
+  const { detail, similar, error } = useReviewDetail(reviewId);
+  const { copied, copy } = useCopyToClipboard();
   const fb = detail?.ai_feedback;
-  const issues = (fb?.feedback?.issues ?? []).map((i) =>
-    typeof i === "string" ? ({ description: i } as FeedbackIssue) : i
-  );
-  const grouped = issues.reduce<Record<string, FeedbackIssue[]>>((acc, i) => {
-    const key = i.category ?? "code_quality";
-    (acc[key] ??= []).push(i);
-    return acc;
-  }, {});
+  const issues = normalizeIssues(fb);
+  const groups = groupIssuesByCategory(issues);
   const source = safeHref(detail?.source_url);
-  const docLinks = (detail?.api_suggestions ?? [])
-    .map((s) => ({ name: s.api_name, href: safeHref(s.documentation_url) }))
-    .filter((l): l is { name: string; href: string } => l.href != null);
-
-  async function copyCode() {
-    if (!detail) return;
-    await navigator.clipboard.writeText(detail.code_content);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  }
+  const docLinks = documentationLinks(detail);
 
   return (
     <Card id="review-detail" className="border-primary-tint/30 bg-surface-card/60 scroll-mt-6">
@@ -114,7 +51,7 @@ export function ReviewDetailPanel({
             {detail && (
               <>
                 <Badge variant="secondary" className={scoreBadgeClass(detail.overall_score)}>
-                  Score {detail.overall_score ?? "—"}/100
+                  Score {formatScore(detail.overall_score, "/100")}
                 </Badge>
                 <Badge variant="secondary">{detail.language}</Badge>
                 {detail.human_review_required && (
@@ -125,7 +62,7 @@ export function ReviewDetailPanel({
           </CardTitle>
           {detail && (
             <CardDescription className="text-fg-muted">
-              Review #{detail.id} · {new Date(detail.created_at).toLocaleString()}
+              Review #{detail.id} · {formatDateTime(detail.created_at)}
               {detail.file_path && <> · <span className="font-mono">{detail.file_path}</span></>}
             </CardDescription>
           )}
@@ -178,15 +115,15 @@ export function ReviewDetailPanel({
               <section aria-labelledby="issues-h" className="space-y-3">
                 <h3 id="issues-h" className="text-title">Code quality issues ({issues.length})</h3>
                 {issues.length === 0 && <p className="text-body-sm text-fg-subtle">No issues reported.</p>}
-                {Object.entries(grouped).map(([cat, list]) => (
-                  <div key={cat} className="space-y-2">
-                    <h4 className="text-overline uppercase text-fg-muted">{CATEGORY_LABEL[cat] ?? cat}</h4>
+                {groups.map((group) => (
+                  <div key={group.category} className="space-y-2">
+                    <h4 className="text-overline uppercase text-fg-muted">{group.label}</h4>
                     <ul className="space-y-2">
-                      {list.map((issue, i) => (
+                      {group.issues.map((issue, i) => (
                         <li key={i} className="rounded-lg border border-line bg-surface-sunken/60 px-3 py-2 text-body-sm">
                           <div className="flex items-start gap-2">
                             {issue.severity && (
-                              <Badge className={`shrink-0 capitalize ${SEVERITY_STYLE[issue.severity] ?? SEVERITY_STYLE.low}`}>
+                              <Badge className={`shrink-0 capitalize ${severityBadgeClass(issue.severity)}`}>
                                 {issue.severity}
                               </Badge>
                             )}
@@ -233,7 +170,7 @@ export function ReviewDetailPanel({
                 <h3 id="code-h" className="text-title">Code</h3>
                 <button
                   type="button"
-                  onClick={copyCode}
+                  onClick={() => copy(detail.code_content)}
                   className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-caption text-fg-muted hover:bg-surface-raised hover:text-fg-default"
                 >
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -242,10 +179,10 @@ export function ReviewDetailPanel({
               </div>
               <pre className="max-h-80 overflow-auto rounded-lg border border-line bg-surface-sunken p-3 text-code text-fg-secondary">
                 <code>
-                  {detail.code_content.split("\n").map((line, i) => (
-                    <span key={i} className="block">
-                      <span className="mr-4 inline-block w-8 select-none text-right text-fg-subtle">{i + 1}</span>
-                      {line}
+                  {numberedLines(detail.code_content).map((line) => (
+                    <span key={line.n} className="block">
+                      <span className="mr-4 inline-block w-8 select-none text-right text-fg-subtle">{line.n}</span>
+                      {line.text}
                     </span>
                   ))}
                 </code>
@@ -271,7 +208,7 @@ export function ReviewDetailPanel({
                         className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-raised/50"
                       >
                         <span className="w-12 shrink-0 text-body-sm font-semibold tabular-nums text-fg-default">
-                          {Math.round(s.similarity * 100)}%
+                          {formatPercent(s.similarity)}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-body-sm text-fg-default">
@@ -279,11 +216,11 @@ export function ReviewDetailPanel({
                             {s.file_path && <span className="ml-2 font-mono text-fg-muted">{s.file_path}</span>}
                           </span>
                           <span className="text-caption text-fg-subtle">
-                            #{s.id} · {s.language} · {new Date(s.created_at).toLocaleDateString()}
+                            #{s.id} · {s.language} · {formatDate(s.created_at)}
                           </span>
                         </span>
                         <Badge variant="secondary" className={scoreBadgeClass(s.overall_score)}>
-                          {s.overall_score ?? "—"}
+                          {formatScore(s.overall_score)}
                         </Badge>
                       </button>
                     </li>
