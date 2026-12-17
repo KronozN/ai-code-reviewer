@@ -15,7 +15,7 @@ class APISuggestion(Base):
     __tablename__ = "api_suggestions"
     
     id = Column(Integer, primary_key=True, index=True)
-    code_review_id = Column(Integer, ForeignKey("code_reviews.id"), nullable=False)
+    code_review_id = Column(Integer, ForeignKey("code_reviews.id"), nullable=False, index=True)
     api_name = Column(String(255), nullable=False)
     current_version = Column(String(50), nullable=True)
     recommended_version = Column(String(50), nullable=False)

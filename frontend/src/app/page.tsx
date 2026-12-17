@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
+import { API_URL } from "@/lib/api";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -56,6 +58,7 @@ const endpoints = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-surface-page text-fg-default">
+      <RedirectIfSignedIn />
       {/* Nav */}
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2 text-title font-bold">
@@ -101,7 +104,7 @@ export default function Home() {
             Start reviewing <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
           <a
-            href="http://localhost:8000/docs"
+            href={`${API_URL}/docs`}
             target="_blank"
             rel="noreferrer"
             className={buttonVariants({ variant: "outline", size: "lg" }) +
@@ -144,7 +147,7 @@ export default function Home() {
         <p className="text-fg-muted mb-8">
           Full interactive documentation at{" "}
           <a
-            href="http://localhost:8000/docs"
+            href={`${API_URL}/docs`}
             className="text-primary-text hover:underline"
             target="_blank"
             rel="noreferrer"
@@ -156,7 +159,7 @@ export default function Home() {
           {endpoints.map((e) => (
             <a
               key={e.path}
-              href="http://localhost:8000/docs"
+              href={`${API_URL}/docs`}
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-3 rounded-xl border border-line bg-surface-card/60 px-4 py-3 hover:border-primary-tint/50 hover:bg-primary-tint/5 transition-colors"

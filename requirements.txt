@@ -15,6 +15,7 @@ redis==8.2.1
 
 # Auth
 PyJWT==2.15.1
+pwdlib[argon2]==0.4.2
 
 # Code analysis
 pyyaml==6.0.5

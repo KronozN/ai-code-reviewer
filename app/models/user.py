@@ -4,7 +4,7 @@ User data models
 
 import json
 from datetime import datetime
-from typing import Optional, List
+from typing import Annotated, Optional, List
 from pydantic import BaseModel, Field, EmailStr, field_validator, ConfigDict
 from sqlalchemy import Column, Integer, String, DateTime, Boolean, Text
 from sqlalchemy.orm import relationship
@@ -33,28 +33,41 @@ class User(Base):
 
 
 class UserCreate(BaseModel):
-    """Pydantic model for creating users"""
-    email: EmailStr = Field(..., description="User's email address")
-    username: str = Field(..., min_length=3, max_length=100, description="Unique username")
-    full_name: Optional[str] = Field(None, description="User's full name")
-    password: str = Field(..., min_length=8, description="User's password")
-    role: Optional[str] = Field("developer", description="User's role in the system")
-    organization: Optional[str] = Field(None, description="User's organization")
-    skills: Optional[List[str]] = Field(None, description="List of user's technical skills")
-    
+    """Self-registration payload. Role is not accepted: new users are always developers."""
+    email: EmailStr = Field(..., max_length=255, description="User's email address")
+    username: str = Field(
+        ..., min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$",
+        description="Unique username (letters, digits, _ . -)",
+    )
+    full_name: Optional[str] = Field(None, max_length=255, description="User's full name")
+    # Upper bound keeps hashing cost bounded (long-password DoS)
+    password: str = Field(..., min_length=8, max_length=128, description="User's password")
+    organization: Optional[str] = Field(None, max_length=255, description="User's organization")
+    skills: Optional[List[Annotated[str, Field(min_length=1, max_length=50)]]] = Field(
+        None, max_length=50, description="List of user's technical skills"
+    )
+
     model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,
         json_schema_extra={
             "example": {
                 "email": "developer@example.com",
                 "username": "johndoe",
                 "full_name": "John Doe",
                 "password": "securepassword123",
-                "role": "developer",
                 "organization": "Tech Corp",
                 "skills": ["Node.js", "AWS Lambda", "Docker", "REST APIs"]
             }
         },
     )
+
+    @field_validator("username", "full_name", "organization")
+    @classmethod
+    def no_control_chars(cls, v):
+        if v is not None and any(ord(c) < 32 or ord(c) == 127 for c in v):
+            raise ValueError("must not contain control characters")
+        return v
 
 
 class UserUpdate(BaseModel):

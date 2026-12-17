@@ -4,6 +4,7 @@ Main FastAPI application for AI Code Reviewer
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,8 +14,9 @@ from contextlib import asynccontextmanager
 from app.core.config import settings
 from app.core.logging import setup_logging
 from app.api.v1.api import api_router
-from app.core.database import init_db
-from app.core.redis import init_redis
+from app.core.database import close_db, init_db
+from app.core.middleware import BodySizeLimitMiddleware, SecurityHeadersMiddleware
+from app.core.redis import close_redis, init_redis
 
 
 @asynccontextmanager
@@ -26,7 +28,8 @@ async def lifespan(app: FastAPI):
     await init_redis()
     yield
     # Shutdown
-    # Cleanup code here if needed
+    await close_redis()
+    await close_db()
 
 
 def create_app() -> FastAPI:
@@ -36,18 +39,24 @@ def create_app() -> FastAPI:
         title=settings.APP_NAME,
         version=settings.APP_VERSION,
         description="AI-powered code review system for API connections",
-        docs_url="/docs",
-        redoc_url="/redoc",
+        docs_url="/docs" if settings.docs_enabled else None,
+        redoc_url="/redoc" if settings.docs_enabled else None,
+        openapi_url="/openapi.json" if settings.docs_enabled else None,
         lifespan=lifespan
     )
     
-    # Middleware
+    # Middleware (last added runs first: size cap -> headers -> hosts -> CORS -> gzip)
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.ALLOWED_ORIGINS,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        # Bearer tokens in the Authorization header, no cookies: credentials off.
+        # (credentials + a wildcard origin would let any site make authenticated calls)
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["X-Total-Count", "Content-Disposition"],
+        max_age=600,
     )
     
     app.add_middleware(
@@ -55,6 +64,9 @@ def create_app() -> FastAPI:
         allowed_hosts=settings.ALLOWED_HOSTS
     )
     
+    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_production)
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.MAX_REQUEST_BYTES)
+
     # Include API routes
     app.include_router(api_router, prefix="/api/v1")
     
